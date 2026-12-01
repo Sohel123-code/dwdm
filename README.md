@@ -1,483 +1,602 @@
-# Advanced Data Structures & Algorithm Analysis Lab
+# Data Mining Lab
 
-## Index
+A collection of 12 data mining lab experiments implemented in Python using NumPy, pandas, scikit-learn, mlxtend, matplotlib and seaborn.
 
-| Exp. No. | Title |
-|----------|-------|
-| 2  | Construction of Min Heap and Max Heap |
-| 4  | Finding Bi-connected Components in a Graph |
-| 6  | Single Source Shortest Path (Adjacency Matrix vs Adjacency List) |
-| 8  | Knapsack Problem using Greedy Strategy |
-| 10 | N-Queens Problem using Backtracking |
-| 12 | Travelling Sales Person using Branch and Bound |
+## Requirements
+
+- Python 3.8+
+- Libraries:
+
+```bash
+pip install numpy pandas scikit-learn matplotlib seaborn mlxtend
+```
+
+## How to Run
+
+Save the code of an experiment into a `.py` file (or a Jupyter notebook cell) and run:
+
+```bash
+python experiment_name.py
+```
+
+## Experiments
+
+1. [Information Gain and Feature Subset Selection](#experiment-1-information-gain-and-feature-subset-selection)
+2. [Compare Performance of Various Data Mining Algorithms](#experiment-2-compare-performance-of-various-data-mining-algorithms)
+3. [Classification Rules using J48 Decision Tree](#experiment-3-classification-rules-using-j48-decision-tree)
+4. [Frequent Patterns using FP-Growth](#experiment-4-frequent-patterns-using-fp-growth)
+5. [Classification Rules using ID3 Decision Tree](#experiment-5-classification-rules-using-id3-decision-tree)
+6. [Frequent Patterns using Apriori](#experiment-6-frequent-patterns-using-apriori)
+7. [Bayesian Classification](#experiment-7-bayesian-classification)
+8. [k-Nearest Neighbor Classification](#experiment-8-k-nearest-neighbor-classification)
+9. [Weight and Bias Update using Backpropagation Neural Network](#experiment-9-weight-and-bias-update-using-backpropagation-neural-network)
+10. [Clustering using k-Means](#experiment-10-clustering-using-k-means)
+11. [Summarization and Visualization of Datasets](#experiment-11-summarization-and-visualization-of-datasets)
+12. [Data Pre-processing Techniques](#experiment-12-data-pre-processing-techniques)
+
+## Roll Number Allocation
+
+| Roll No  | Experiment Numbers |
+|----------|--------------------|
+| ALL ODD  | 1, 2, 3, 4, 5, 11, 12 |
+| ALL EVEN | 6, 7, 8, 9, 10, 11, 12 |
 
 ---
 
-# Experiment 2: Construction of Min Heap and Max Heap using Arrays
+## Experiment 1: Information Gain and Feature Subset Selection
 
-## Aim
+**Aim:** To evaluate the information gain of an attribute and select prominent feature subsets from datasets.
 
-To construct a Min Heap and a Max Heap using arrays, delete an element, and display the contents of the heaps.
+**Theory:**
+- Entropy: `H(S) = -Σ p_i log2(p_i)`
+- Information Gain: `IG(S, A) = H(S) - Σ (|S_v| / |S|) · H(S_v)`
+- The attribute with the highest gain is the most informative.
 
-## Theory
-
-A heap is a complete binary tree stored in an array.
-
-- **Min Heap:** Every parent is smaller than or equal to its children, so the smallest element is at the root.
-- **Max Heap:** Every parent is greater than or equal to its children, so the largest element is at the root.
-
-For the element at index `i`:
-
-- Left child = `2i + 1`
-- Right child = `2i + 2`
-- Parent = `(i - 1) // 2`
-
-Python's `heapq` module only provides a Min Heap. A Max Heap is made by storing the numbers as negatives.
-
-Time complexity:
-
-- Insertion: O(log n)
-- Deleting an element: O(n) to find it, then `heapify` to rebuild
-
-## Algorithm
-
-1. Create two empty lists, `min_heap` and `max_heap`.
-2. Insert each element into `min_heap` using `heappush`.
-3. Insert the negative of each element into `max_heap`.
-4. Print both heaps (negate the values to show the Max Heap).
-5. To delete an element, remove it from both lists.
-6. Call `heapify` to restore the heap property.
-7. Print both heaps again.
-
-## Program
-
+**Program:**
 ```python
-import heapq
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.feature_selection import SelectKBest, mutual_info_classif
 
-min_heap, max_heap = [], []
-elements = [40, 10, 30, 50, 20]
-print("Inserting elements:", elements)
+# ---- Part A: Information gain by hand (Play Tennis data) ----
+data = pd.DataFrame({
+    'Outlook': ['Sunny','Sunny','Overcast','Rain','Rain','Rain','Overcast',
+                'Sunny','Sunny','Rain','Sunny','Overcast','Overcast','Rain'],
+    'Temp':    ['Hot','Hot','Hot','Mild','Cool','Cool','Cool',
+                'Mild','Cool','Mild','Mild','Mild','Hot','Mild'],
+    'Humidity':['High','High','High','High','Normal','Normal','Normal',
+                'High','Normal','Normal','Normal','High','Normal','High'],
+    'Wind':    ['Weak','Strong','Weak','Weak','Weak','Strong','Strong',
+                'Weak','Weak','Weak','Strong','Strong','Weak','Strong'],
+    'Play':    ['No','No','Yes','Yes','Yes','No','Yes',
+                'No','Yes','Yes','Yes','Yes','Yes','No']})
 
-for e in elements:
-    heapq.heappush(min_heap, e)
-    heapq.heappush(max_heap, -e)      # max heap stored as negatives
+def entropy(col):
+    p = col.value_counts(normalize=True)
+    return -(p * np.log2(p)).sum()
 
-print("Min Heap:", min_heap)
-print("Max Heap:", [-x for x in max_heap])
+def info_gain(df, attr, target='Play'):
+    total = entropy(df[target])
+    weighted = sum(len(s)/len(df) * entropy(s[target])
+                   for _, s in df.groupby(attr))
+    return total - weighted
 
-val = 30
-print(f"\nDeleting {val}...")
-min_heap.remove(val)
-max_heap.remove(-val)
-heapq.heapify(min_heap)
-heapq.heapify(max_heap)
+print("Entropy of target:", round(entropy(data['Play']), 4))
+for a in ['Outlook', 'Temp', 'Humidity', 'Wind']:
+    print(f"IG({a}) = {info_gain(data, a):.4f}")
 
-print("Min Heap after deletion:", min_heap)
-print("Max Heap after deletion:", [-x for x in max_heap])
+# ---- Part B: Feature subset selection (Iris) ----
+iris = load_iris(as_frame=True)
+X, y = iris.data, iris.target
+sel = SelectKBest(mutual_info_classif, k=2).fit(X, y)
+print("\nScores:", dict(zip(X.columns, sel.scores_.round(3))))
+print("Selected features:", list(X.columns[sel.get_support()]))
 ```
 
-## Output
-
-```
-Inserting elements: [40, 10, 30, 50, 20]
-Min Heap: [10, 20, 30, 50, 40]
-Max Heap: [50, 40, 30, 10, 20]
-
-Deleting 30...
-Min Heap after deletion: [10, 20, 50, 40]
-Max Heap after deletion: [50, 40, 10, 20]
-```
-
-## Result
-
-The Min Heap and Max Heap were constructed using arrays, an element was deleted, and the contents of both heaps were displayed.
+**Result:** Information gain was computed for each attribute and the top-ranked features were selected.
 
 ---
 
-# Experiment 4: Finding Bi-connected Components in a Graph
+## Experiment 2: Compare Performance of Various Data Mining Algorithms
 
-## Aim
+**Aim:** To compare the performance of various data mining algorithms on a given database.
 
-To write a program for finding the bi-connected components in a given graph.
-
-## Theory
-
-- A graph is **bi-connected** if it stays connected after removing any single vertex.
-- An **articulation point** (cut vertex) is a vertex whose removal disconnects the graph.
-- A **bi-connected component** is a maximal sub-graph that has no articulation point.
-
-The algorithm uses DFS with two values for each vertex:
-
-- `disc[u]`: discovery time of `u`.
-- `low[u]`: lowest discovery time reachable from `u` through the DFS subtree and one back edge.
-
-Edges are pushed on a stack during DFS. If `low[v] >= disc[u]` for a child `v`, then `u` separates that part. The edges are popped from the stack up to `(u, v)` and form one component.
-
-Time complexity: O(V + E)
-
-## Algorithm
-
-1. Build the graph using adjacency lists.
-2. Set `disc[]` and `low[]` of all vertices to -1.
-3. Start DFS from an unvisited vertex `u`.
-4. Set `disc[u] = low[u] =` current time.
-5. For each neighbour `v` of `u`:
-   - If `v` is not visited, push edge `(u, v)` on the stack and call DFS on `v`. Then update `low[u] = min(low[u], low[v])`. If `low[v] >= disc[u]`, pop edges up to `(u, v)`. These edges form one bi-connected component.
-   - If `v` is already visited (and is not the parent), it is a back edge. Push it on the stack and update `low[u] = min(low[u], disc[v])`.
-6. Repeat for all unvisited vertices.
-7. Print all the components.
-
-## Program
-
+**Program:**
 ```python
-from collections import defaultdict
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import cross_val_score
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
-graph = defaultdict(list)
-for u, v in [(0,1), (1,2), (2,0), (1,3), (3,4)]:
-    graph[u].append(v)
-    graph[v].append(u)
+X, y = load_iris(return_X_y=True)
 
-n = 5
-disc, low = [-1] * n, [-1] * n
-stack, components, timer = [], [], [0]
+models = {
+    'Decision Tree': DecisionTreeClassifier(random_state=1),
+    'Naive Bayes':   GaussianNB(),
+    'KNN':           make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
+    'SVM':           make_pipeline(StandardScaler(), SVC()),
+    'Logistic Reg.': make_pipeline(StandardScaler(), LogisticRegression(max_iter=500)),
+    'Random Forest': RandomForestClassifier(random_state=1)
+}
 
-def dfs(u, parent):
-    disc[u] = low[u] = timer[0]
-    timer[0] += 1
-    for v in graph[u]:
-        if disc[v] == -1:
-            stack.append((u, v))
-            dfs(v, u)
-            low[u] = min(low[u], low[v])
-            if low[v] >= disc[u]:             # u is an articulation point
-                comp = []
-                while True:
-                    e = stack.pop()
-                    comp.append(e)
-                    if e == (u, v):
-                        break
-                components.append(comp)
-        elif v != parent and disc[v] < disc[u]:   # back edge
-            stack.append((u, v))
-            low[u] = min(low[u], disc[v])
+rows = []
+for name, m in models.items():
+    s = cross_val_score(m, X, y, cv=10)
+    rows.append([name, s.mean(), s.std()])
 
-for i in range(n):
-    if disc[i] == -1:
-        dfs(i, -1)
-
-for i, comp in enumerate(components, 1):
-    print(f"Biconnected Component {i}: {comp}")
+result = pd.DataFrame(rows, columns=['Algorithm', 'Mean Accuracy', 'Std Dev'])
+print(result.sort_values('Mean Accuracy', ascending=False).to_string(index=False))
 ```
 
-## Output
-
-```
-Biconnected Component 1: [(3, 4)]
-Biconnected Component 2: [(1, 3)]
-Biconnected Component 3: [(2, 0), (1, 2), (0, 1)]
-```
-
-## Result
-
-The bi-connected components of the given graph were found successfully using DFS.
+**Result:** The algorithms were compared using 10-fold cross-validation accuracy.
 
 ---
 
-# Experiment 6: Single Source Shortest Path using Adjacency Matrix and Adjacency List (Greedy Method)
+## Experiment 3: Classification Rules using J48 Decision Tree
 
-## Aim
+**Aim:** To demonstrate classification rule generation using the J48 (C4.5) decision tree algorithm.
 
-To compare the performance of Single Source Shortest Paths using the Greedy method when the graph is represented by an adjacency matrix and by adjacency lists.
+**Note:** J48 is Weka's implementation of C4.5. In Python, `DecisionTreeClassifier(criterion='entropy')` is the closest equivalent (it uses information gain).
 
-## Theory
-
-Dijkstra's algorithm is a greedy algorithm. At each step it picks the unvisited vertex with the smallest known distance and relaxes its edges.
-
-| Representation | Time Complexity | Best For |
-|----------------|-----------------|----------|
-| Adjacency Matrix | O(V²) | Dense graphs |
-| Adjacency List + heap | O((V + E) log V) | Sparse graphs |
-
-- **Adjacency matrix:** to find the neighbours of a vertex, the whole row of V entries is scanned.
-- **Adjacency list:** only the real neighbours are visited.
-
-Both representations give the same shortest distances. Only the running time differs.
-
-## Algorithm
-
-1. Set `dist[source] = 0` and the distance of all other vertices to infinity.
-2. Put `(0, source)` in a min priority queue.
-3. Remove the vertex `u` with the smallest distance from the queue.
-4. If the distance is out of date, skip it.
-5. For each neighbour `v` of `u`: if `dist[u] + weight(u, v) < dist[v]`, update `dist[v]` and push `(dist[v], v)` into the queue.
-6. Repeat steps 3 to 5 until the queue is empty.
-7. Print `dist[]`.
-
-## Program
-
+**Program:**
 ```python
-import heapq
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
 
-matrix = [[0, 2, 0, 6, 0],
-          [2, 0, 3, 8, 5],
-          [0, 3, 0, 0, 7],
-          [6, 8, 0, 0, 9],
-          [0, 5, 7, 9, 0]]
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.3, random_state=42)
 
-alist = [[(1, 2), (3, 6)],
-         [(0, 2), (2, 3), (4, 5)],
-         [(1, 3), (4, 7)],
-         [(0, 6), (1, 8), (4, 9)],
-         [(1, 5), (2, 7), (3, 9)]]
+clf = DecisionTreeClassifier(criterion='entropy', min_samples_leaf=2, random_state=42)
+clf.fit(X_train, y_train)
+pred = clf.predict(X_test)
 
-def dijkstra(neighbors, n, src):
-    dist = [float('inf')] * n
-    dist[src] = 0
-    pq = [(0, src)]
-    while pq:
-        d, u = heapq.heappop(pq)
-        if d > dist[u]:
-            continue
-        for v, w in neighbors(u):
-            if d + w < dist[v]:
-                dist[v] = d + w
-                heapq.heappush(pq, (dist[v], v))
-    return dist
+print("Classification Rules:\n")
+print(export_text(clf, feature_names=iris.feature_names))
+print("Accuracy:", accuracy_score(y_test, pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred, target_names=iris.target_names))
 
-# matrix: scan the whole row; list: only real neighbours
-nb_matrix = lambda u: [(v, w) for v, w in enumerate(matrix[u]) if w != 0]
-nb_list = lambda u: alist[u]
-
-print("Shortest distances from node 0")
-print("Adjacency Matrix distances:", dijkstra(nb_matrix, 5, 0))
-print("Adjacency List distances:  ", dijkstra(nb_list, 5, 0))
+plt.figure(figsize=(12, 7))
+plot_tree(clf, feature_names=iris.feature_names,
+          class_names=iris.target_names, filled=True)
+plt.show()
 ```
 
-## Output
-
-```
-Shortest distances from node 0
-Adjacency Matrix distances: [0, 2, 5, 6, 7]
-Adjacency List distances:   [0, 2, 5, 6, 7]
-```
-
-## Result
-
-The shortest paths were found using both the adjacency matrix and the adjacency list. Both gave the same distances. The adjacency list with a heap is faster for sparse graphs, and the adjacency matrix suits dense graphs.
+**Result:** The decision tree was built, rules were extracted and accuracy was measured.
 
 ---
 
-# Experiment 8: Knapsack Problem using Greedy Strategy
+## Experiment 4: Frequent Patterns using FP-Growth
 
-## Aim
+**Aim:** To demonstrate mining of frequent itemsets using the FP-Growth algorithm.
 
-To find the optimal solution for the Knapsack problem using the Greedy strategy.
-
-## Theory
-
-In the Fractional Knapsack problem, items can be broken into fractions. The greedy choice is to take the items with the highest value/weight ratio first.
-
-The greedy method gives the optimal answer for the fractional version, but not for the 0/1 version.
-
-Time complexity: O(n log n), because of the sorting.
-
-## Algorithm
-
-1. Calculate the value/weight ratio of every item.
-2. Sort the items in decreasing order of ratio.
-3. Take the items one by one.
-4. If the whole item fits, take it and reduce the capacity.
-5. If it does not fit, take only the fraction that fills the remaining capacity, and stop.
-6. Print the total value.
-
-## Sample Calculation
-
-| Item | Value | Weight | Ratio |
-|------|-------|--------|-------|
-| 1 | 60 | 10 | 6 |
-| 2 | 100 | 20 | 5 |
-| 3 | 120 | 30 | 4 |
-
-Capacity = 50
-
-- Take item 1 (weight 10): value 60, capacity left = 40
-- Take item 2 (weight 20): value 100, capacity left = 20
-- Take 20/30 of item 3: value 120 × 20/30 = 80
-
-Total value = 60 + 100 + 80 = **240**
-
-## Program
-
+**Program:**
 ```python
-def fractional_knapsack(values, weights, capacity):
-    items = sorted(zip(values, weights), key=lambda x: x[0] / x[1], reverse=True)
-    total = 0.0
-    for v, w in items:
-        take = min(w, capacity)           # whole item or the fraction that fits
-        total += v * take / w
-        capacity -= take
-    return total
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import fpgrowth, association_rules
 
-values = [60, 100, 120]
-weights = [10, 20, 30]
-print("Maximum value in Knapsack =", fractional_knapsack(values, weights, 50))
+transactions = [
+    ['milk', 'bread', 'butter'],
+    ['bread', 'butter'],
+    ['milk', 'bread', 'eggs'],
+    ['milk', 'butter', 'eggs'],
+    ['bread', 'butter', 'eggs'],
+    ['milk', 'bread', 'butter', 'eggs'],
+    ['bread', 'eggs']]
+
+te = TransactionEncoder()
+df = pd.DataFrame(te.fit(transactions).transform(transactions),
+                  columns=te.columns_)
+
+freq = fpgrowth(df, min_support=0.4, use_colnames=True)
+print("Frequent Itemsets:\n", freq)
+
+rules = association_rules(freq, metric="confidence", min_threshold=0.6)
+print("\nAssociation Rules:\n",
+      rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']])
 ```
 
-## Output
-
-```
-Maximum value in Knapsack = 240.0
-```
-
-## Result
-
-The optimal solution of the Knapsack problem was found using the Greedy strategy. The maximum value is 240.
+**Result:** Frequent itemsets and association rules were generated without candidate generation.
 
 ---
 
-# Experiment 10: N-Queens Problem using Backtracking
+## Experiment 5: Classification Rules using ID3 Decision Tree
 
-## Aim
+**Aim:** To demonstrate classification rule generation using the ID3 algorithm.
 
-To implement the N-Queens problem using the Backtracking strategy.
+**Algorithm:**
+1. If all examples have the same class, return a leaf.
+2. If no attributes remain, return the majority class.
+3. Choose the attribute with the highest information gain.
+4. Split on it and recurse on each subset.
 
-## Theory
-
-The problem is to place N queens on an N × N chessboard so that no two queens attack each other. No two queens may share a row, a column or a diagonal.
-
-Backtracking builds the solution step by step. If a choice leads to a dead end, it goes back and tries another choice.
-
-Two queens are on the same diagonal if `|row1 - row2| == |col1 - col2|`.
-
-Time complexity: O(N!) in the worst case.
-
-## Algorithm
-
-1. Start with column 0.
-2. For the current column, try every row.
-3. Check whether the position is safe (no queen in the same row or on the same diagonal in the earlier columns).
-4. If it is safe, place the queen and move to the next column.
-5. If no row works in a column, go back to the previous column (backtrack) and move that queen to the next row.
-6. Stop when all N queens are placed.
-7. Print the board (`Q` = queen, `.` = empty).
-
-## Program
-
+**Program:**
 ```python
-def is_safe(board, row, col, n):
-    for i in range(n):
-        for j in range(col):
-            if board[i][j] and (i == row or abs(i - row) == abs(j - col)):
-                return False
-    return True
+import numpy as np
+import pandas as pd
 
-def solve(board, col, n):
-    if col == n:
-        return True
-    for row in range(n):
-        if is_safe(board, row, col, n):
-            board[row][col] = 1
-            if solve(board, col + 1, n):
-                return True
-            board[row][col] = 0           # backtrack
-    return False
+data = pd.DataFrame({
+    'Outlook': ['Sunny','Sunny','Overcast','Rain','Rain','Rain','Overcast',
+                'Sunny','Sunny','Rain','Sunny','Overcast','Overcast','Rain'],
+    'Temp':    ['Hot','Hot','Hot','Mild','Cool','Cool','Cool',
+                'Mild','Cool','Mild','Mild','Mild','Hot','Mild'],
+    'Humidity':['High','High','High','High','Normal','Normal','Normal',
+                'High','Normal','Normal','Normal','High','Normal','High'],
+    'Wind':    ['Weak','Strong','Weak','Weak','Weak','Strong','Strong',
+                'Weak','Weak','Weak','Strong','Strong','Weak','Strong'],
+    'Play':    ['No','No','Yes','Yes','Yes','No','Yes',
+                'No','Yes','Yes','Yes','Yes','Yes','No']})
 
-n = 4
-board = [[0] * n for _ in range(n)]
-if solve(board, 0, n):
-    for r in board:
-        print(" ".join('Q' if x else '.' for x in r))
-else:
-    print("No solution exists")
-```
+def entropy(col):
+    p = col.value_counts(normalize=True)
+    return -(p * np.log2(p)).sum()
 
-## Output
+def gain(df, attr, target):
+    return entropy(df[target]) - sum(
+        len(s)/len(df) * entropy(s[target]) for _, s in df.groupby(attr))
 
-```
-. . Q .
-Q . . .
-. . . Q
-. Q . .
-```
+def id3(df, attrs, target='Play'):
+    if df[target].nunique() == 1:
+        return df[target].iloc[0]
+    if not attrs:
+        return df[target].mode()[0]
+    best = max(attrs, key=lambda a: gain(df, a, target))
+    tree = {best: {}}
+    for val, subset in df.groupby(best):
+        tree[best][val] = id3(subset, [a for a in attrs if a != best], target)
+    return tree
 
-## Result
+def predict(tree, sample):
+    if not isinstance(tree, dict):
+        return tree
+    attr = next(iter(tree))
+    return predict(tree[attr][sample[attr]], sample)
 
-Four queens were placed on a 4 × 4 board so that no two queens attack each other, using the Backtracking strategy.
-
----
-
-# Experiment 12: Travelling Sales Person Problem using Branch and Bound
-
-## Aim
-
-To implement the Travelling Sales Person (TSP) problem using the Branch and Bound approach.
-
-## Theory
-
-The Travelling Sales Person problem is to find the shortest tour that visits every city exactly once and returns to the starting city.
-
-Branch and Bound:
-
-- **Branch:** build the tour city by city. Every choice of the next city creates a new branch.
-- **Bound:** keep the cost of the best complete tour found so far. If the cost of a partial tour is already greater than or equal to this best cost, that branch cannot give a better answer, so it is cut off (pruned).
-
-Pruning avoids checking many useless tours. The worst case is still O(n!), but it is usually much faster than checking every tour.
-
-## Algorithm
-
-1. Start from city 0 with cost 0 and best cost = infinity.
-2. If the current cost is >= best cost, stop (prune).
-3. If all cities are visited, add the cost of returning to city 0. If it is less than the best cost, save it as the new best.
-4. Otherwise, try every unvisited city as the next city and repeat from step 2.
-5. Print the minimum cost and the path.
-
-## Sample Dataset (Cost Matrix)
-
-| | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| **0** | 0 | 10 | 15 | 20 |
-| **1** | 10 | 0 | 35 | 25 |
-| **2** | 15 | 35 | 0 | 30 |
-| **3** | 20 | 25 | 30 | 0 |
-
-Tour 0 → 1 → 3 → 2 → 0 = 10 + 25 + 30 + 15 = **80**
-
-## Program
-
-```python
-import math
-
-graph = [[0, 10, 15, 20],
-         [10, 0, 35, 25],
-         [15, 35, 0, 30],
-         [20, 25, 30, 0]]
-n = len(graph)
-best = [math.inf, ()]
-
-def branch_and_bound(path, cost):
-    if cost >= best[0]:                   # bound: cannot beat best, prune
+def print_rules(tree, cond=()):
+    if not isinstance(tree, dict):
+        print("IF", " AND ".join(cond), "THEN Play =", tree)
         return
-    if len(path) == n:                    # all cities visited, return to start
-        total = cost + graph[path[-1]][0]
-        if total < best[0]:
-            best[:] = [total, tuple(path) + (0,)]
-        return
-    for city in range(n):                 # branch: try each unvisited city
-        if city not in path:
-            branch_and_bound(path + [city], cost + graph[path[-1]][city])
+    attr = next(iter(tree))
+    for val, sub in tree[attr].items():
+        print_rules(sub, cond + (f"{attr} = {val}",))
 
-branch_and_bound([0], 0)
-print("Minimum cost:", best[0])
-print("Path:", best[1])
+tree = id3(data, ['Outlook', 'Temp', 'Humidity', 'Wind'])
+print("Decision Tree:", tree)
+print("\nRules:")
+print_rules(tree)
+print("\nPrediction:", predict(tree, {'Outlook': 'Sunny', 'Temp': 'Cool',
+                                      'Humidity': 'High', 'Wind': 'Strong'}))
 ```
 
-## Output
+**Result:** The ID3 tree was built (root attribute: Outlook) and IF-THEN rules were extracted.
 
+---
+
+## Experiment 6: Frequent Patterns using Apriori
+
+**Aim:** To demonstrate mining of frequent itemsets using the Apriori algorithm.
+
+**Principle:** Every subset of a frequent itemset must also be frequent (Apriori property).
+
+**Program:**
+```python
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+transactions = [
+    ['milk', 'bread', 'butter'],
+    ['bread', 'butter'],
+    ['milk', 'bread', 'eggs'],
+    ['milk', 'butter', 'eggs'],
+    ['bread', 'butter', 'eggs'],
+    ['milk', 'bread', 'butter', 'eggs'],
+    ['bread', 'eggs']]
+
+te = TransactionEncoder()
+df = pd.DataFrame(te.fit(transactions).transform(transactions),
+                  columns=te.columns_)
+
+freq = apriori(df, min_support=0.4, use_colnames=True)
+print("Frequent Itemsets:\n", freq)
+
+rules = association_rules(freq, metric="confidence", min_threshold=0.6)
+print("\nAssociation Rules:\n",
+      rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']])
 ```
-Minimum cost: 80
-Path: (0, 1, 3, 2, 0)
+
+**Result:** Frequent itemsets and strong association rules were generated using Apriori.
+
+---
+
+## Experiment 7: Bayesian Classification
+
+**Aim:** To predict the class of a sample using the Naive Bayes classifier.
+
+**Theory:** `P(C|X) = P(X|C) · P(C) / P(X)`. Naive Bayes assumes features are independent given the class.
+
+**Program:**
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.3, random_state=42)
+
+nb = GaussianNB().fit(X_train, y_train)
+pred = nb.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred, target_names=iris.target_names))
+
+sample = [[5.1, 3.5, 1.4, 0.2]]
+print("Predicted class:", iris.target_names[nb.predict(sample)[0]])
+print("Class probabilities:", nb.predict_proba(sample).round(4))
 ```
 
-## Result
+**Result:** The Naive Bayes classifier predicted the class labels with the accuracy shown above.
 
-The TSP problem was solved using Branch and Bound. The minimum cost of the tour is 80 and the path is 0 → 1 → 3 → 2 → 0.
+---
+
+## Experiment 8: k-Nearest Neighbor Classification
+
+**Aim:** To predict the class of a sample using the k-NN algorithm.
+
+**Algorithm:**
+1. Choose k.
+2. Compute the (Euclidean) distance from the new sample to all training samples.
+3. Take the k nearest neighbours.
+4. Assign the majority class among them.
+
+**Program:**
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.3, random_state=42)
+
+sc = StandardScaler().fit(X_train)
+X_train_s, X_test_s = sc.transform(X_train), sc.transform(X_test)
+
+for k in [1, 3, 5, 7, 9]:
+    knn = KNeighborsClassifier(n_neighbors=k).fit(X_train_s, y_train)
+    print(f"k={k}  accuracy={accuracy_score(y_test, knn.predict(X_test_s)):.4f}")
+
+knn = KNeighborsClassifier(n_neighbors=5).fit(X_train_s, y_train)
+print("Confusion Matrix:\n", confusion_matrix(y_test, knn.predict(X_test_s)))
+
+sample = sc.transform([[5.9, 3.0, 5.1, 1.8]])
+print("Predicted class:", iris.target_names[knn.predict(sample)[0]])
+```
+
+**Result:** k-NN classified the test samples and predicted the class of the new sample.
+
+---
+
+## Experiment 9: Weight and Bias Update using Backpropagation Neural Network
+
+**Aim:** To implement weight and bias updating using the backpropagation algorithm.
+
+**Update rules:**
+- Output error: `δ_o = (y - ŷ) · ŷ(1 - ŷ)`
+- Hidden error: `δ_h = (δ_o · W_o^T) · h(1 - h)`
+- Weights: `W ← W + η · (input^T · δ)`
+- Bias: `b ← b + η · Σ δ`
+
+**Program:**
+```python
+import numpy as np
+
+np.random.seed(1)
+
+def sigmoid(x):  return 1 / (1 + np.exp(-x))
+def dsigmoid(a): return a * (1 - a)       # a = sigmoid(x)
+
+# XOR dataset
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([[0],[1],[1],[0]])
+
+n_in, n_hid, n_out = 2, 4, 1
+lr, epochs = 0.5, 10000
+
+W1 = np.random.randn(n_in, n_hid);  b1 = np.zeros((1, n_hid))
+W2 = np.random.randn(n_hid, n_out); b2 = np.zeros((1, n_out))
+
+for epoch in range(epochs):
+    # Forward pass
+    h   = sigmoid(X @ W1 + b1)
+    out = sigmoid(h @ W2 + b2)
+
+    # Error
+    error = y - out
+
+    # Backward pass
+    d_out = error * dsigmoid(out)
+    d_hid = (d_out @ W2.T) * dsigmoid(h)
+
+    # Update weights and biases
+    W2 += lr * h.T @ d_out
+    b2 += lr * d_out.sum(axis=0, keepdims=True)
+    W1 += lr * X.T @ d_hid
+    b1 += lr * d_hid.sum(axis=0, keepdims=True)
+
+    if epoch % 2000 == 0:
+        print(f"Epoch {epoch:5d}  MSE = {np.mean(error**2):.6f}")
+
+print("\nFinal weights W1:\n", W1.round(3))
+print("Final bias b1:", b1.round(3))
+print("Final weights W2:\n", W2.round(3))
+print("Final bias b2:", b2.round(3))
+print("\nPredictions:\n", out.round(3))
+```
+
+**Result:** The network learned XOR; weights and biases were updated using backpropagation.
+
+---
+
+## Experiment 10: Clustering using k-Means
+
+**Aim:** To demonstrate the clustering process using the k-Means algorithm.
+
+**Algorithm:**
+1. Choose k initial centroids.
+2. Assign each point to its nearest centroid.
+3. Recompute each centroid as the mean of its cluster.
+4. Repeat steps 2 and 3 until the centroids stop changing.
+
+**Program:**
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+iris = load_iris()
+X = iris.data
+
+# Elbow method
+inertia = [KMeans(n_clusters=k, n_init=10, random_state=42).fit(X).inertia_
+           for k in range(1, 9)]
+plt.plot(range(1, 9), inertia, 'o-')
+plt.xlabel('k'); plt.ylabel('Inertia'); plt.title('Elbow Method')
+plt.show()
+
+# Final model
+km = KMeans(n_clusters=3, n_init=10, random_state=42).fit(X)
+print("Centroids:\n", km.cluster_centers_.round(3))
+print("Cluster sizes:", np.bincount(km.labels_))
+print("Silhouette score:", round(silhouette_score(X, km.labels_), 4))
+
+plt.scatter(X[:, 2], X[:, 3], c=km.labels_, cmap='viridis')
+plt.scatter(km.cluster_centers_[:, 2], km.cluster_centers_[:, 3],
+            c='red', marker='X', s=200, label='Centroids')
+plt.xlabel('Petal length'); plt.ylabel('Petal width')
+plt.legend(); plt.title('k-Means Clustering (k=3)')
+plt.show()
+```
+
+**Result:** The data was grouped into 3 clusters and the centroids were found.
+
+---
+
+## Experiment 11: Summarization and Visualization of Datasets
+
+**Aim:** To summarize and visualize various datasets.
+
+**Program:**
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.datasets import load_iris, load_wine
+
+for loader in (load_iris, load_wine):
+    ds = loader(as_frame=True)
+    df = ds.frame
+    print("=" * 60)
+    print("Dataset:", loader.__name__)
+    print("Shape:", df.shape)
+    print("\nData types:\n", df.dtypes)
+    print("\nMissing values:\n", df.isnull().sum().sum())
+    print("\nSummary statistics:\n", df.describe().round(3))
+    print("\nClass distribution:\n", df['target'].value_counts())
+
+# ---- Visualizations (Iris) ----
+iris = load_iris(as_frame=True)
+df = iris.frame
+df['species'] = df['target'].map(dict(enumerate(iris.target_names)))
+
+df.drop(columns=['target', 'species']).hist(figsize=(9, 6), bins=15)
+plt.suptitle('Histograms'); plt.show()
+
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=df.drop(columns=['target', 'species']))
+plt.title('Box Plot'); plt.show()
+
+sns.pairplot(df.drop(columns='target'), hue='species')
+plt.show()
+
+plt.figure(figsize=(7, 5))
+sns.heatmap(df.drop(columns=['target', 'species']).corr(),
+            annot=True, cmap='coolwarm')
+plt.title('Correlation Heatmap'); plt.show()
+
+df['species'].value_counts().plot(kind='bar', title='Class Counts')
+plt.show()
+```
+
+**Result:** The datasets were summarized statistically and visualized using histograms, box plots, pair plots and a heatmap.
+
+---
+
+## Experiment 12: Data Pre-processing Techniques
+
+**Aim:** To demonstrate various data pre-processing techniques.
+
+**Program:**
+```python
+import numpy as np
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import (MinMaxScaler, StandardScaler,
+                                   LabelEncoder, OneHotEncoder, KBinsDiscretizer)
+
+df = pd.DataFrame({
+    'Age':    [25, 30, np.nan, 45, 50, 35, 120, 28],
+    'Salary': [30000, 40000, 35000, np.nan, 80000, 52000, 60000, 33000],
+    'City':   ['Delhi', 'Mumbai', 'Delhi', 'Chennai', 'Mumbai', 'Delhi', 'Chennai', 'Mumbai'],
+    'Buys':   ['No', 'Yes', 'No', 'Yes', 'Yes', 'Yes', 'No', 'No']})
+df = pd.concat([df, df.iloc[[0]]], ignore_index=True)   # add a duplicate row
+print("Original data:\n", df)
+
+# 1. Remove duplicates
+df = df.drop_duplicates().reset_index(drop=True)
+
+# 2. Handle missing values
+print("\nMissing values:\n", df.isnull().sum())
+df[['Age', 'Salary']] = SimpleImputer(strategy='mean').fit_transform(df[['Age', 'Salary']])
+
+# 3. Outlier removal (IQR method)
+q1, q3 = df['Age'].quantile([0.25, 0.75])
+iqr = q3 - q1
+df = df[df['Age'].between(q1 - 1.5*iqr, q3 + 1.5*iqr)].reset_index(drop=True)
+
+# 4. Normalization (Min-Max) and Standardization (Z-score)
+df[['Age_minmax', 'Salary_minmax']] = MinMaxScaler().fit_transform(df[['Age', 'Salary']])
+df[['Age_z', 'Salary_z']] = StandardScaler().fit_transform(df[['Age', 'Salary']])
+
+# 5. Encoding
+df['Buys_enc'] = LabelEncoder().fit_transform(df['Buys'])
+df = pd.get_dummies(df, columns=['City'])
+
+# 6. Discretization (binning)
+df['Age_bin'] = KBinsDiscretizer(n_bins=3, encode='ordinal',
+                                 strategy='quantile').fit_transform(df[['Age']]).ravel()
+
+print("\nPre-processed data:\n", df.round(3).to_string())
+```
+
+**Result:** The data was cleaned, scaled, encoded and discretized, making it ready for mining.
