@@ -1,414 +1,1064 @@
-# Data Mining Lab using WEKA
 
-Procedures and expected results for 12 data mining experiments using the **Weka Explorer / Experimenter** (Weka 3.8+).
+# DATA WAREHOUSING AND DATA MINING LAB
 
-## Requirements
+## EXPERIMENT 1: INFORMATION GAIN AND FEATURE SELECTION
 
-- Weka 3.8 or later (https://www.cs.waikato.ac.nz/ml/weka/)
-- Java installed
-- Sample datasets come with Weka, in the `data` folder of the installation: `weather.nominal.arff`, `iris.arff`, `supermarket.arff`, `labor.arff`, `diabetes.arff`
+### Aim
+To evaluate the information gain of attributes in a student database and select prominent feature subsets of various datasets using WEKA.
 
-## Weka Basics
+### Software Requirements
+- WEKA Tool
+- Notepad
+- ARFF Dataset
 
-1. Open Weka and click **Explorer**.
-2. **Preprocess** tab → **Open file...** → choose the dataset.
-3. Tabs used in these experiments:
+### Theory
+Information Gain measures the amount of information provided by an attribute in predicting the target class.
 
-| Tab | Used for |
-|-----|----------|
-| Preprocess | Load data, apply filters, view summary |
-| Classify | J48, ID3, NaiveBayes, IBk, MultilayerPerceptron |
-| Cluster | SimpleKMeans |
-| Associate | Apriori, FPGrowth |
-| Select attributes | Information gain, feature subset selection |
-| Visualize | Scatter plot matrix |
+Information Gain = Entropy of Dataset - Weighted Entropy after Splitting
 
-## Experiments
+Feature selection is the process of selecting relevant attributes and removing unnecessary attributes from a dataset.
 
-1. [Information Gain and Feature Selection](#experiment-1-information-gain-and-feature-selection)
-2. [Compare Performance of Algorithms](#experiment-2-compare-performance-of-algorithms)
-3. [J48 Decision Tree](#experiment-3-j48-decision-tree)
-4. [FP-Growth](#experiment-4-fp-growth)
-5. [ID3 Decision Tree](#experiment-5-id3-decision-tree)
-6. [Apriori](#experiment-6-apriori)
-7. [Bayesian Classification](#experiment-7-bayesian-classification)
-8. [k-Nearest Neighbor](#experiment-8-k-nearest-neighbor)
-9. [Backpropagation Neural Network](#experiment-9-backpropagation-neural-network)
-10. [k-Means Clustering](#experiment-10-k-means-clustering)
-11. [Summarization and Visualization](#experiment-11-summarization-and-visualization)
-12. [Data Pre-processing](#experiment-12-data-pre-processing)
+### Dataset
 
-## Roll Number Allocation
+@relation Student
 
-| Roll No  | Experiment Numbers |
-|----------|--------------------|
-| ALL ODD  | 1, 2, 3, 4, 5, 11, 12 |
-| ALL EVEN | 6, 7, 8, 9, 10, 11, 12 |
+@attribute Attendance {High,Low}
+@attribute StudyHours {High,Low}
+@attribute InternalMarks {Good,Poor}
+@attribute Result {Pass,Fail}
 
----
+@data
+High,High,Good,Pass
+High,Low,Good,Pass
+Low,Low,Poor,Fail
+High,High,Good,Pass
+Low,High,Poor,Fail
+High,Low,Poor,Pass
+Low,Low,Good,Fail
+High,High,Poor,Pass
 
-## Experiment 1: Information Gain and Feature Selection
+### Procedure
 
-**Aim:** To evaluate the information gain of an attribute and select prominent feature subsets of various datasets.
+Part A: Information Gain
 
-**Procedure:**
-1. Open Weka Explorer → **Preprocess** → open `weather.nominal.arff`.
-2. Go to the **Select attributes** tab.
-3. **Attribute Evaluator** → Choose → `InfoGainAttributeEval`. Click **Yes** when asked to switch the search method to `Ranker`.
-4. Under Attribute Selection Mode choose **Use full training set**.
-5. Click **Start**.
-6. For feature *subset* selection: choose Attribute Evaluator → `CfsSubsetEval` and Search Method → `BestFirst`, then click **Start**.
-7. Repeat for other datasets (`iris.arff`, `diabetes.arff`).
+1. Open Notepad and create the student dataset.
+2. Save the file as student.arff.
+3. Open WEKA and select Explorer.
+4. Select the Preprocess tab.
+5. Click Open File and load student.arff.
+6. Select the Select Attributes tab.
+7. Choose InfoGainAttributeEval as Attribute Evaluator.
+8. Choose Ranker as Search Method.
+9. Select Result as the class attribute.
+10. Click Start.
+11. Observe the information gain and ranking of attributes.
 
-**Expected Output (weather.nominal, InfoGainAttributeEval + Ranker):**
+Part B: Feature Selection
 
-| Rank | Information Gain | Attribute |
-|------|------------------|-----------|
-| 1 | 0.247 | outlook |
-| 2 | 0.152 | humidity |
-| 3 | 0.048 | windy |
-| 4 | 0.029 | temperature |
+1. Open the Select Attributes tab.
+2. Choose CfsSubsetEval as Attribute Evaluator.
+3. Choose BestFirst as Search Method.
+4. Select Result as the class attribute.
+5. Click Start.
+6. Observe the selected attributes.
 
-**Result:** `outlook` has the highest information gain, so it is the most prominent attribute and becomes the root of the decision tree. `CfsSubsetEval` returns the best feature subset for each dataset.
+### Expected Output
+- Attributes are ranked according to information gain.
+- Attendance has the highest information gain.
+- Important features are selected.
+- Irrelevant features can be eliminated.
 
----
+### Result
+Thus, information gain was evaluated and prominent feature subsets were identified using WEKA.
 
-## Experiment 2: Compare Performance of Algorithms
-
-**Aim:** To compare the performance of various data mining algorithms on a given database.
-
-**Procedure (Experimenter):**
-1. Open Weka → **Experimenter**.
-2. **Setup** tab → **New**.
-3. Experiment Type: **Cross-validation**, 10 folds, 10 repetitions.
-4. **Datasets** → Add new... → `iris.arff`.
-5. **Algorithms** → Add new... → add `ZeroR`, `OneR`, `J48`, `NaiveBayes`, `IBk`, `SMO`.
-6. **Run** tab → **Start**.
-7. **Analyse** tab → **Experiment** → **Perform test**.
-
-**Procedure (quick way, Explorer):** In the **Classify** tab, run each classifier with **Cross-validation, Folds = 10** and note *Correctly Classified Instances* and *Kappa*.
-
-**Expected Output (iris, approximate):**
-
-| Algorithm | Accuracy (%) |
-|-----------|--------------|
-| ZeroR | 33.3 |
-| OneR | 92.0 |
-| J48 | 96.0 |
-| NaiveBayes | 96.0 |
-| IBk (k=1) | 96.0 |
-| SMO | 96.0 |
-
-**Result:** ZeroR (the baseline) performs worst. J48, NaiveBayes, IBk and SMO perform best on this dataset. Exact values vary slightly between runs.
 
 ---
 
-## Experiment 3: J48 Decision Tree
+## EXPERIMENT 2: COMPARISON OF DATA MINING ALGORITHMS
 
-**Aim:** To demonstrate the classification rule process using the J48 decision tree algorithm.
+### Aim
+To compare the performance of various data mining algorithms on a given database using WEKA.
 
-**Procedure:**
-1. **Preprocess** → open `weather.nominal.arff`.
-2. Go to the **Classify** tab.
-3. **Classifier** → Choose → `trees` → `J48`.
-4. Test options → **Use training set** (or Cross-validation, 10 folds).
-5. Click **Start**.
-6. To view the tree: right-click the result in the Result list → **Visualize tree**.
+### Software Requirements
+- WEKA Tool
+- iris.arff dataset
 
-**Expected Output:**
-```
-J48 pruned tree
-------------------
-outlook = sunny
-|   humidity = high: no (3.0)
-|   humidity = normal: yes (2.0)
-outlook = overcast: yes (4.0)
-outlook = rainy
-|   windy = TRUE: no (2.0)
-|   windy = FALSE: yes (3.0)
+### Theory
+Classification algorithms classify data into predefined categories.
 
-Number of Leaves  : 5
-Size of the tree  : 8
-```
+Different classification algorithms can be compared based on:
 
-**Classification Rules:**
-- IF outlook = sunny AND humidity = high THEN play = no
-- IF outlook = sunny AND humidity = normal THEN play = yes
-- IF outlook = overcast THEN play = yes
-- IF outlook = rainy AND windy = TRUE THEN play = no
-- IF outlook = rainy AND windy = FALSE THEN play = yes
+- Classification accuracy
+- Incorrectly classified instances
+- Execution time
+- Precision
+- Recall
+- F-measure
+- Confusion matrix
 
-**Result:** The tree has 5 leaves and size 8. With "Use training set", all 14 instances are correctly classified (100%). With 10-fold cross-validation the accuracy is lower, since the dataset is tiny.
+The algorithms used are:
 
----
+1. J48
+2. NaiveBayes
+3. IBk
+4. RandomForest
 
-## Experiment 4: FP-Growth
+### Procedure
 
-**Aim:** To demonstrate mining of frequent patterns using the FP-Growth algorithm.
+1. Open WEKA and select Explorer.
+2. Select the Preprocess tab.
+3. Click Open File.
+4. Load iris.arff.
+5. Select the Classify tab.
+6. Click Choose under Classifier.
+7. Select trees -> J48.
+8. Select 10-fold Cross-validation.
+9. Click Start.
+10. Note the accuracy and other performance measures.
+11. Select bayes -> NaiveBayes.
+12. Click Start and note the results.
+13. Select lazy -> IBk.
+14. Click Start and note the results.
+15. Select trees -> RandomForest.
+16. Click Start and note the results.
+17. Compare the performance of all algorithms using the same evaluation settings.
 
-**Note:** FP-Growth in Weka works only on **binary (market-basket style)** attributes, so use `supermarket.arff`, not `weather.nominal`.
+### Observation Table
 
-**Procedure:**
-1. **Preprocess** → open `supermarket.arff` (in Weka's `data` folder).
-2. Go to the **Associate** tab.
-3. **Associator** → Choose → `FPGrowth`.
-4. Click the algorithm name to set parameters, for example:
-   - `lowerBoundMinSupport` = 0.3
-   - `metricType` = Confidence
-   - `minMetric` = 0.9
-   - `numRulesToFind` = 10
-5. Click **Start**.
+| Algorithm   | Accuracy | Error Rate | Time |
+|-------------|----------|------------|------|
+| J48         |          |            |      |
+| NaiveBayes  |          |            |      |
+| IBk         |          |            |      |
+| RandomForest|          |            |      |
 
-**Expected Output (format):**
-```
-FPGrowth found 10 rules (displaying top 10)
+### Expected Output
+- Correctly classified instances
+- Incorrectly classified instances
+- Classification accuracy
+- Confusion matrix
+- Detailed accuracy by class
 
-1. [biscuits=t, frozen foods=t, fruit=t, total=high]: 788 ==> [bread and cake=t]: 723   <conf:(0.92)> lift:(1.27) lev:(0.03) conv:(3.35)
-2. [baking needs=t, biscuits=t, fruit=t, total=high]: 760 ==> [bread and cake=t]: 696   <conf:(0.92)> ...
-...
-```
+### Result
+Thus, the performance of various classification algorithms was compared using WEKA.
 
-**Result:** FP-Growth builds an FP-tree in two scans and finds frequent itemsets and association rules **without candidate generation**. The rules show items that are bought together, with confidence and lift.
-
----
-
-## Experiment 5: ID3 Decision Tree
-
-**Aim:** To demonstrate the classification rule process using the ID3 decision tree algorithm.
-
-**Note:** ID3 is not in the default Weka install (3.8+). Install it first: Weka GUI Chooser → **Tools** → **Package manager** → search `simpleEducationalLearningSchemes` → **Install** → restart Weka. ID3 works only with **nominal attributes and no missing values**, so use `weather.nominal.arff`.
-
-**Procedure:**
-1. **Preprocess** → open `weather.nominal.arff`.
-2. **Classify** tab → Choose → `trees` → `Id3`.
-3. Test options → **Use training set**.
-4. Click **Start**.
-
-**Expected Output:**
-```
-Id3
-
-outlook = sunny
-|  humidity = high: no
-|  humidity = normal: yes
-outlook = overcast: yes
-outlook = rainy
-|  windy = TRUE: no
-|  windy = FALSE: yes
-```
-
-**Result:** ID3 selects the attribute with the highest information gain at each node (`outlook` at the root). It classifies the 14 training instances 100% correctly and gives the same rules as J48 on this dataset.
 
 ---
 
-## Experiment 6: Apriori
+## EXPERIMENT 3: J48 DECISION TREE ALGORITHM
 
-**Aim:** To demonstrate mining of frequent patterns using the Apriori algorithm.
+### Aim
+To demonstrate the classification rule process using the J48 decision tree algorithm.
 
-**Procedure:**
-1. **Preprocess** → open `weather.nominal.arff`.
-2. Go to the **Associate** tab.
-3. **Associator** → Choose → `Apriori`.
-4. Default parameters: `lowerBoundMinSupport` = 0.1, `upperBoundMinSupport` = 1.0, `delta` = 0.05, `minMetric` = 0.9 (confidence), `numRules` = 10.
-5. Click **Start**.
+### Software Requirements
+- WEKA Tool
+- weather.nominal.arff dataset
 
-**Expected Output (sample):**
-```
-Minimum support: 0.15 (2 instances)
-Minimum metric <confidence>: 0.9
+### Theory
+J48 is a decision tree classification algorithm based on the C4.5 algorithm.
 
-Best rules found:
- 1. outlook=overcast 4 ==> play=yes 4              <conf:(1)>
- 2. temperature=cool 4 ==> humidity=normal 4       <conf:(1)>
- 3. humidity=normal windy=FALSE 4 ==> play=yes 4   <conf:(1)>
- 4. outlook=sunny play=no 3 ==> humidity=high 3    <conf:(1)>
- 5. outlook=sunny humidity=high 3 ==> play=no 3    <conf:(1)>
- ...
-```
+It uses gain ratio to select the best attribute for splitting the dataset.
 
-**Result:** Apriori generates frequent itemsets level by level and prunes with the Apriori property. It outputs strong association rules ranked by confidence.
+A decision tree consists of:
 
----
+- Root node: Represents the starting attribute.
+- Internal node: Represents an attribute test.
+- Branch: Represents the outcome of a test.
+- Leaf node: Represents the final class label.
 
-## Experiment 7: Bayesian Classification
+### Procedure
 
-**Aim:** To predict the class using the Bayesian (Naive Bayes) classification.
+1. Open WEKA.
+2. Select Explorer.
+3. Select the Preprocess tab.
+4. Click Open File.
+5. Load weather.nominal.arff.
+6. Select the Classify tab.
+7. Click Choose.
+8. Select trees -> J48.
+9. Select the Play attribute as the class attribute.
+10. Select Use Training Set or Cross-validation.
+11. Click Start.
+12. Observe the classification results.
+13. Right-click the generated result in the Result List.
+14. Select Visualize Tree.
+15. Observe the generated decision tree.
 
-**Procedure:**
-1. **Preprocess** → open `iris.arff` (or `weather.nominal.arff`).
-2. **Classify** tab → Choose → `bayes` → `NaiveBayes`.
-3. Test options → **Cross-validation, Folds = 10**.
-4. Click **Start**.
-5. To predict new samples: Test options → **Supplied test set** (or use **More options** → **Output predictions**).
+### Expected Decision Tree
 
-**Expected Output (iris, approximate):**
-```
-Correctly Classified Instances     144     96 %
-Incorrectly Classified Instances     6      4 %
-Kappa statistic                    0.94
+                 Outlook
+              /     |      \
+           Sunny Overcast  Rainy
+             |       |       |
+         Humidity   Yes     Windy
+          /    \            /   \
+       High  Normal      True  False
+        No     Yes        No    Yes
 
-=== Confusion Matrix ===
-  a  b  c   <-- classified as
- 50  0  0 |  a = Iris-setosa
-  0 48  2 |  b = Iris-versicolor
-  0  4 46 |  c = Iris-virginica
-```
+### Classification Rules
 
-**Result:** Naive Bayes uses P(C|X) = P(X|C)·P(C)/P(X) and predicts the class with the highest posterior probability. It achieves about 96% accuracy on iris.
+1. If Outlook = Overcast, then Play = Yes.
+2. If Outlook = Sunny and Humidity = High, then Play = No.
+3. If Outlook = Sunny and Humidity = Normal, then Play = Yes.
+4. If Outlook = Rainy and Windy = True, then Play = No.
+5. If Outlook = Rainy and Windy = False, then Play = Yes.
 
----
+### Expected Output
+- Decision tree
+- Classification rules
+- Classification accuracy
+- Confusion matrix
 
-## Experiment 8: k-Nearest Neighbor
+### Result
+Thus, the classification rule process was demonstrated using the J48 decision tree algorithm.
 
-**Aim:** To predict the class using the k-Nearest Neighbor classification.
-
-**Procedure:**
-1. **Preprocess** → open `iris.arff`.
-2. **Classify** tab → Choose → `lazy` → `IBk`.
-3. Click the classifier name and set `KNN` = 1, then repeat with 3 and 5.
-4. Test options → **Cross-validation, Folds = 10**.
-5. Click **Start** and note the accuracy for each k.
-
-**Expected Output (iris, approximate):**
-
-| KNN | Correctly Classified (%) |
-|-----|--------------------------|
-| 1 | 96.0 |
-| 3 | 96.0 |
-| 5 | 96.0 |
-
-**Result:** IBk assigns a test instance the majority class of its k nearest neighbours (Euclidean distance). Choosing a suitable k gives about 96% accuracy on iris.
 
 ---
 
-## Experiment 9: Backpropagation Neural Network
+## EXPERIMENT 4: FP-GROWTH ALGORITHM
 
-**Aim:** To implement weight and bias updating using the Backpropagation Neural Network.
+### Aim
+To demonstrate mining frequent patterns using the FP-Growth algorithm.
 
-**Procedure:**
-1. **Preprocess** → open `iris.arff`.
-2. **Classify** tab → Choose → `functions` → `MultilayerPerceptron`.
-3. Click the classifier name and set:
-   - `learningRate` = 0.3
-   - `momentum` = 0.2
-   - `trainingTime` (epochs) = 500
-   - `hiddenLayers` = `a` (or e.g. `3`)
-   - `GUI` = **True** (to watch training and the network structure)
-4. Test options → **Use training set** or **Cross-validation (10 folds)**.
-5. Click **Start**. In the GUI window click **Start** to train, then **Accept**.
-6. In the output, read the **Sigmoid Node** weights and **Threshold** (bias) values.
+### Software Requirements
+- WEKA Tool
+- Transaction dataset
 
-**Weight update rules used by Weka:**
-- Output error: δ = o(1 − o)(t − o)
-- Hidden error: δ_j = h_j(1 − h_j) Σ w_jk δ_k
-- Weight: Δw = η·δ·input + α·Δw_previous (η = learning rate, α = momentum)
-- Bias (threshold): updated the same way, with input = 1
+### Theory
+FP-Growth stands for Frequent Pattern Growth.
 
-**Expected Output (format, values vary):**
-```
-Sigmoid Node 0
-    Inputs    Weights
-    Threshold    -3.5
-    Node 3        6.2
-    Node 4       -4.1
-...
-Correctly Classified Instances     ~146     ~97 %
-```
+It is an association rule mining algorithm used to identify frequently occurring itemsets in a transactional database.
 
-**Result:** The network adjusts weights and biases by backpropagating the output error over 500 epochs, and classifies iris with about 97% accuracy.
+It constructs an FP-Tree and finds frequent patterns without generating candidate itemsets.
 
----
+### Important Measures
 
-## Experiment 10: k-Means Clustering
+Support = Transactions containing an itemset / Total transactions
 
-**Aim:** To demonstrate the clustering process using the k-Means algorithm.
+Confidence = Support(A and B) / Support(A)
 
-**Procedure:**
-1. **Preprocess** → open `iris.arff`.
-2. Go to the **Cluster** tab.
-3. **Clusterer** → Choose → `SimpleKMeans`.
-4. Click the name and set `numClusters` = 3, `seed` = 10.
-5. Cluster mode → **Classes to clusters evaluation** → select `(Nom) class`.
-   (Or use *Use training set* and click **Ignore attributes** → select `class`.)
-6. Click **Start**.
-7. To view the clusters: right-click the result → **Visualize cluster assignments**.
+### Dataset
 
-**Expected Output (iris, approximate):**
-```
-Cluster centroids:
-Attribute      Cluster 0  Cluster 1  Cluster 2
-sepallength      5.9016     5.006      6.85
-sepalwidth       2.7484     3.418      3.0737
-petallength      4.3935     1.464      5.7421
-petalwidth       1.4339     0.244      2.0711
+@relation MarketBasket
 
-Clustered Instances
-0     62 ( 41%)
-1     50 ( 33%)
-2     38 ( 25%)
+@attribute Milk {No,Yes}
+@attribute Bread {No,Yes}
+@attribute Butter {No,Yes}
 
-Incorrectly clustered instances : ~16 %
-```
+@data
+Yes,Yes,No
+Yes,Yes,Yes
+No,Yes,Yes
+Yes,Yes,Yes
+Yes,No,No
 
-**Result:** k-Means separates the data into 3 clusters. The Setosa cluster is perfectly separated, while Versicolor and Virginica overlap slightly.
+### Procedure
 
----
+1. Open Notepad.
+2. Create the above transaction dataset.
+3. Save the file as market.arff.
+4. Open WEKA and select Explorer.
+5. Select the Preprocess tab.
+6. Load market.arff.
+7. Select the Associate tab.
+8. Click Choose.
+9. Select FPGrowth.
+10. Click the algorithm name to open its properties.
+11. Set positiveIndex to 2 to represent Yes.
+12. Set lowerBoundMinSupport to 0.4.
+13. Set minMetric to 0.7 for confidence.
+14. Click OK.
+15. Click Start.
+16. Observe the frequent itemsets and association rules.
 
-## Experiment 11: Summarization and Visualization
+### Expected Output
 
-**Aim:** To summarize and visualize various datasets.
+Frequent itemsets:
 
-**Procedure:**
-1. **Preprocess** → open `iris.arff` (repeat for `weather.nominal.arff`, `diabetes.arff`).
-2. **Summary:** On the left, click each attribute. The right panel shows **Name, Type, Missing, Distinct, Unique** and, for numeric attributes, **Minimum, Maximum, Mean, StdDev**, along with a histogram.
-3. Click **Visualize All** (bottom right) to see histograms of all attributes.
-4. Go to the **Visualize** tab to see the **scatter plot matrix**.
-   - Use the **PlotSize** and **PointSize** sliders; set **Jitter** to see overlapping points.
-   - Click a single plot to open it enlarged. Choose X and Y attributes and colour by class.
-5. After classification, right-click the result → **Visualize classifier errors** / **Visualize tree** / **Visualize margin curve** / **Visualize threshold curve**.
+- Milk
+- Bread
+- Butter
+- Milk and Bread
+- Bread and Butter
+- Milk and Butter
+- Milk, Bread and Butter
 
-**Expected Output (iris, sepallength):**
+Example association rules:
 
-| Statistic | Value |
-|-----------|-------|
-| Instances | 150 |
-| Attributes | 5 |
-| Minimum | 4.3 |
-| Maximum | 7.9 |
-| Mean | 5.843 |
-| StdDev | 0.828 |
+Butter -> Bread
+Support = 60%
+Confidence = 100%
 
-**Result:** Statistical summaries and graphs help understand the distribution, ranges and class separation. Petal length and petal width separate the three iris classes best.
+Milk -> Bread
+Support = 60%
+Confidence = 75%
+
+### Advantages
+
+- Does not generate candidate itemsets.
+- Uses a compressed FP-Tree.
+- Reduces repeated database scanning.
+- Efficient for large transactional datasets.
+
+### Result
+Thus, frequent patterns and association rules were generated using the FP-Growth algorithm.
+
 
 ---
 
-## Experiment 12: Data Pre-processing
+## EXPERIMENT 5: ID3 DECISION TREE ALGORITHM
 
-**Aim:** To demonstrate various data pre-processing techniques.
+### Aim
+To demonstrate the classification rule process using the ID3 decision tree algorithm.
 
-**Procedure:** Open `labor.arff` (contains missing values) in the **Preprocess** tab. Click **Choose** under Filter, apply one filter at a time with **Apply**, and use **Undo** to go back.
+### Software Requirements
+- WEKA Tool
+- weather.nominal.arff dataset
 
-| Technique | Filter path | Steps |
-|-----------|-------------|-------|
-| Replace missing values | `filters → unsupervised → attribute → ReplaceMissingValues` | Apply. The Missing count becomes 0 (mean for numeric, mode for nominal). |
-| Normalization (0 to 1) | `filters → unsupervised → attribute → Normalize` | Apply. Numeric values are scaled to the range [0,1]. |
-| Standardization (z-score) | `filters → unsupervised → attribute → Standardize` | Apply. Mean becomes 0 and StdDev becomes 1. |
-| Discretization | `filters → unsupervised → attribute → Discretize` | Set `bins` = 3 and Apply. Numeric attributes become nominal ranges. |
-| Nominal to binary | `filters → unsupervised → attribute → NominalToBinary` | Apply. Each nominal value becomes a 0/1 attribute. |
-| Remove attributes | `filters → unsupervised → attribute → Remove` | Enter the attribute index and Apply. |
-| Remove duplicates | `filters → unsupervised → instance → RemoveDuplicates` | Apply. |
-| Sampling | `filters → unsupervised → instance → Resample` | Set `sampleSizePercent` and Apply. |
-| Attribute selection | `filters → supervised → attribute → AttributeSelection` | Choose evaluator and search method, then Apply. |
+### Theory
+ID3 stands for Iterative Dichotomiser 3.
 
-Finally click **Save...** to store the pre-processed dataset as a new `.arff` file.
+It is a decision tree classification algorithm that uses entropy and information gain to select the best attribute.
 
-**Expected Output (labor.arff):** Before `ReplaceMissingValues`, many attributes show a non-zero **Missing** count. After the filter, **Missing: 0 (0%)** for all attributes.
+The attribute with the highest information gain is selected as the root node.
 
-**Result:** The data is cleaned and transformed (missing values handled, scaled, discretized, encoded), making it suitable for mining.
+### Formula
+
+Entropy(S) = -Sum(pi * log2(pi))
+
+Information Gain = Entropy before splitting - Weighted entropy after splitting
+
+### Algorithm
+
+1. Calculate the entropy of the dataset.
+2. Calculate information gain for each attribute.
+3. Select the attribute with the highest information gain.
+4. Create a decision node.
+5. Divide the dataset into subsets.
+6. Repeat the process for each subset.
+7. Stop when all records in a subset belong to the same class or no useful attributes remain.
+
+### Procedure
+
+1. Open WEKA and select Explorer.
+2. Select the Preprocess tab.
+3. Load weather.nominal.arff.
+4. Select the Classify tab.
+5. Click Choose.
+6. Select trees -> Id3.
+7. Select Play as the class attribute.
+8. Select Use Training Set.
+9. Click Start.
+10. Observe the generated decision tree.
+11. Identify the classification rules.
+
+Note: If Id3 is unavailable, check the WEKA Package Manager for the corresponding package. ID3 requires nominal attributes and does not directly handle missing values.
+
+### Expected Decision Tree
+
+                 Outlook
+              /     |      \
+           Sunny Overcast  Rainy
+             |       |       |
+         Humidity   Yes     Windy
+          /    \            /   \
+       High  Normal      True  False
+        No     Yes        No    Yes
+
+### Expected Output
+- Decision tree
+- Classification rules
+- Correctly classified instances
+- Incorrectly classified instances
+- Confusion matrix
+
+### Result
+Thus, the classification rule process was demonstrated using the ID3 decision tree algorithm.
+
 
 ---
 
-## Notes
+## EXPERIMENT 6: APRIORI ALGORITHM
 
-- Values marked *approximate* depend on the Weka version, random seed and test options, so run each experiment yourself and copy your actual output into your record.
-- Screenshots of each Weka output can be added to this repo, for example in a `screenshots/` folder.
+### Aim
+To demonstrate mining frequent patterns using the Apriori algorithm.
+
+### Software Requirements
+- WEKA Tool
+- Transaction dataset
+
+### Theory
+Apriori is an association rule mining algorithm used to identify frequent itemsets and generate association rules.
+
+It is based on the Apriori principle, which states that every subset of a frequent itemset must also be frequent.
+
+### Important Measures
+
+Support(A) = Count(A) / Total transactions
+
+Confidence(A -> B) = Count(A and B) / Count(A)
+
+Lift(A -> B) = Confidence(A -> B) / Support(B)
+
+### Dataset
+
+@relation MarketBasket
+
+@attribute Milk {No,Yes}
+@attribute Bread {No,Yes}
+@attribute Butter {No,Yes}
+
+@data
+Yes,Yes,No
+Yes,Yes,Yes
+No,Yes,Yes
+Yes,Yes,Yes
+Yes,No,No
+
+### Algorithm
+
+1. Find frequent one-itemsets.
+2. Generate candidate two-itemsets.
+3. Remove itemsets below minimum support.
+4. Generate larger candidate itemsets.
+5. Repeat until no further frequent itemsets are found.
+6. Generate association rules using minimum confidence.
+
+### Procedure
+
+1. Create the above dataset in Notepad.
+2. Save it as market.arff.
+3. Open WEKA and select Explorer.
+4. Select the Preprocess tab.
+5. Load market.arff.
+6. Select the Associate tab.
+7. Click Choose.
+8. Select Apriori.
+9. Open the algorithm properties.
+10. Set lowerBoundMinSupport to 0.4.
+11. Set minMetric to 0.7.
+12. Set numRules to 10.
+13. Click OK.
+14. Click Start.
+15. Observe the generated association rules.
+
+### Expected Output
+
+Example association rules:
+
+Butter = Yes -> Bread = Yes
+Confidence = 100%
+
+Milk = Yes -> Bread = Yes
+Confidence = 75%
+
+Bread = Yes -> Milk = Yes
+Confidence = 75%
+
+Bread = Yes -> Butter = Yes
+Confidence = 75%
+
+WEKA may also generate rules involving No values.
+
+### Result
+Thus, frequent itemsets and association rules were generated using the Apriori algorithm.
+
+
+---
+
+## EXPERIMENT 7: BAYESIAN CLASSIFICATION
+
+### Aim
+To predict the class of a given instance using Bayesian classification.
+
+### Software Requirements
+- WEKA Tool
+- weather.nominal.arff dataset
+
+### Theory
+Naive Bayes is a probabilistic classification algorithm based on Bayes' theorem.
+
+It assumes that attributes are conditionally independent given the class.
+
+It predicts the class having the highest posterior probability.
+
+### Formula
+
+P(C|X) = P(X|C) * P(C) / P(X)
+
+Where:
+
+P(C|X) = Posterior probability
+P(X|C) = Likelihood
+P(C) = Prior probability
+P(X) = Evidence
+
+### Procedure
+
+1. Open WEKA and select Explorer.
+2. Select the Preprocess tab.
+3. Click Open File.
+4. Load weather.nominal.arff.
+5. Select the Classify tab.
+6. Click Choose.
+7. Select bayes -> NaiveBayes.
+8. Select Play as the class attribute.
+9. Select 10-fold Cross-validation.
+10. Click Start.
+11. Observe the classification results.
+12. Examine the confusion matrix and accuracy.
+
+### Example Test Dataset
+
+@relation weather
+
+@attribute outlook {sunny,overcast,rainy}
+@attribute temperature {hot,mild,cool}
+@attribute humidity {high,normal}
+@attribute windy {TRUE,FALSE}
+@attribute play {yes,no}
+
+@data
+sunny,cool,high,TRUE,?
+
+Note: The test dataset header must match the training dataset exactly.
+
+### Prediction Procedure
+
+1. Save the test dataset as test.arff.
+2. Select Supplied Test Set in the Classify tab.
+3. Click Set and load test.arff.
+4. Enable prediction output under More Options.
+5. Click Start.
+6. Observe the predicted class.
+
+### Expected Output
+
+For the example test instance:
+
+Outlook = Sunny
+Temperature = Cool
+Humidity = High
+Windy = True
+
+Expected predicted class: No
+
+### Result
+Thus, the class of a given instance was predicted using the Bayesian classification algorithm.
+
+
+---
+
+## EXPERIMENT 8: K-NEAREST NEIGHBOR CLASSIFICATION
+
+### Aim
+To predict the class of a given instance using the K-Nearest Neighbor classification algorithm.
+
+### Software Requirements
+- WEKA Tool
+- iris.arff dataset
+
+### Theory
+K-Nearest Neighbor (KNN) is a supervised machine learning algorithm that classifies a new instance based on the majority class of its nearest neighbors.
+
+K represents the number of nearest neighbors considered.
+
+### Euclidean Distance
+
+d = sqrt(sum((xi - yi)^2))
+
+### Algorithm
+
+1. Select the value of K.
+2. Calculate the distance between the test instance and training instances.
+3. Arrange distances in ascending order.
+4. Select the K nearest neighbors.
+5. Identify the majority class.
+6. Assign the majority class to the test instance.
+
+### Procedure
+
+1. Open WEKA.
+2. Select Explorer.
+3. Select the Preprocess tab.
+4. Load iris.arff.
+5. Select the Classify tab.
+6. Click Choose.
+7. Select lazy -> IBk.
+8. Click IBk to open its properties.
+9. Set KNN = 3.
+10. Click OK.
+11. Select the class attribute.
+12. Select 10-fold Cross-validation.
+13. Click Start.
+14. Observe the classification accuracy.
+15. Repeat the experiment for different K values.
+
+### Example Test Dataset
+
+@relation iris
+
+@attribute sepallength numeric
+@attribute sepalwidth numeric
+@attribute petallength numeric
+@attribute petalwidth numeric
+@attribute class {Iris-setosa,Iris-versicolor,Iris-virginica}
+
+@data
+5.1,3.5,1.4,0.2,?
+
+### Prediction Procedure
+
+1. Save the above dataset as iris_test.arff.
+2. Select Supplied Test Set.
+3. Load iris_test.arff.
+4. Enable prediction output under More Options.
+5. Click Start.
+6. Observe the predicted class.
+
+### Expected Output
+
+Predicted class: Iris-setosa
+
+### Result
+Thus, the class of a given instance was predicted using the K-Nearest Neighbor classification algorithm.
+
+
+---
+
+## EXPERIMENT 9: BACKPROPAGATION NEURAL NETWORK
+
+### Aim
+To implement weight and bias updating using the Backpropagation Neural Network.
+
+### Software Requirements
+- WEKA Tool
+- iris.arff dataset
+
+### Theory
+Backpropagation is a supervised learning algorithm used to train artificial neural networks.
+
+It calculates the error between actual and predicted outputs and propagates the error backward to update weights and biases.
+
+### Neural Network Structure
+
+Input Layer -> Hidden Layer -> Output Layer
+
+### Important Formulas
+
+Net Input = Sum(wi * xi) + b
+
+Sigmoid Activation:
+
+y = 1 / (1 + e^(-net))
+
+Error:
+
+E = 1/2 * (Target - Output)^2
+
+Output Delta:
+
+delta = (Target - Output) * Output * (1 - Output)
+
+Weight Updating:
+
+w(new) = w(old) + Learning Rate * delta * Input
+
+Bias Updating:
+
+b(new) = b(old) + Learning Rate * delta
+
+### Algorithm
+
+1. Initialize weights and biases.
+2. Provide input values.
+3. Perform forward propagation.
+4. Calculate predicted output.
+5. Calculate the error.
+6. Propagate the error backward.
+7. Update weights and biases.
+8. Repeat until the stopping condition is reached.
+
+### Numerical Example
+
+Input x = 1
+Initial weight w = 0.5
+Initial bias b = 0.1
+Target output = 1
+Learning rate = 0.1
+
+Step 1: Calculate net input.
+
+Net = (1 * 0.5) + 0.1
+Net = 0.6
+
+Step 2: Calculate output.
+
+Output = 1 / (1 + e^(-0.6))
+Output = 0.6457
+
+Step 3: Calculate delta.
+
+delta = (1 - 0.6457) * 0.6457 * (1 - 0.6457)
+
+delta = 0.0811 approximately
+
+Step 4: Update weight.
+
+New weight = 0.5 + (0.1 * 0.0811 * 1)
+
+New weight = 0.5081
+
+Step 5: Update bias.
+
+New bias = 0.1 + (0.1 * 0.0811)
+
+New bias = 0.1081
+
+### WEKA Procedure
+
+1. Open WEKA and select Explorer.
+2. Select the Preprocess tab.
+3. Load iris.arff.
+4. Select the Classify tab.
+5. Click Choose.
+6. Select functions -> MultilayerPerceptron.
+7. Open the classifier properties.
+8. Set learningRate = 0.3.
+9. Set momentum = 0.2.
+10. Set trainingTime = 500.
+11. Set hiddenLayers = a.
+12. Click OK.
+13. Select 10-fold Cross-validation.
+14. Click Start.
+15. Observe the neural network classification results.
+
+### Expected Output
+
+- Trained neural network
+- Updated weights and biases
+- Classification accuracy
+- Confusion matrix
+
+### Result
+Thus, weight and bias updating was demonstrated using backpropagation, and a neural network classifier was trained using WEKA.
+
+
+---
+
+## EXPERIMENT 10: K-MEANS CLUSTERING
+
+### Aim
+To demonstrate the clustering process using the K-Means algorithm.
+
+### Software Requirements
+- WEKA Tool
+- Numeric dataset
+
+### Theory
+K-Means is an unsupervised learning algorithm that divides a dataset into K clusters based on the similarity of data points.
+
+Each cluster is represented by its centroid.
+
+### Algorithm
+
+1. Select the number of clusters K.
+2. Initialize K centroids.
+3. Calculate the distance between each data point and centroids.
+4. Assign each point to the nearest centroid.
+5. Recalculate the centroids.
+6. Repeat until cluster assignments become stable.
+
+### Dataset
+
+@relation StudentMarks
+
+@attribute Marks numeric
+@attribute Attendance numeric
+
+@data
+20,30
+25,35
+30,40
+75,80
+80,85
+85,90
+
+### Procedure
+
+1. Create the dataset in Notepad.
+2. Save it as cluster.arff.
+3. Open WEKA and select Explorer.
+4. Select the Preprocess tab.
+5. Load cluster.arff.
+6. Select the Cluster tab.
+7. Click Choose.
+8. Select SimpleKMeans.
+9. Click the algorithm name.
+10. Set numClusters = 2.
+11. Select EuclideanDistance.
+12. Click OK.
+13. Select Use Training Set.
+14. Click Start.
+15. Observe the generated clusters.
+16. Right-click the result.
+17. Select Visualize Cluster Assignments.
+
+### Expected Output
+
+Cluster 1:
+
+(20,30)
+(25,35)
+(30,40)
+
+Centroid = (25,35)
+
+Cluster 2:
+
+(75,80)
+(80,85)
+(85,90)
+
+Centroid = (80,85)
+
+Total instances = 6
+Number of clusters = 2
+
+Cluster 1 = 3 instances (50%)
+Cluster 2 = 3 instances (50%)
+
+Cluster numbering may differ in WEKA.
+
+### Result
+Thus, the given dataset was divided into clusters using the K-Means clustering algorithm.
+
+
+---
+
+## EXPERIMENT 11: DATA SUMMARIZATION AND VISUALIZATION
+
+### Aim
+To summarize and visualize various datasets using WEKA.
+
+### Software Requirements
+- WEKA Tool
+- iris.arff dataset
+- weather.nominal.arff dataset
+
+### Theory
+Data summarization is the process of representing a dataset using statistical measures.
+
+Data visualization is the graphical representation of data to understand patterns, relationships and distributions.
+
+### Statistical Measures
+
+1. Minimum: Smallest value.
+2. Maximum: Largest value.
+3. Mean: Average of all values.
+4. Standard deviation: Measure of variation.
+5. Missing values: Number of unavailable values.
+6. Distinct values: Number of different values.
+
+### Types of Visualization
+
+- Histogram
+- Scatter plot
+- Bar chart
+- Attribute distribution
+- Class distribution
+
+### Procedure
+
+Part A: Data Summarization
+
+1. Open WEKA and select Explorer.
+2. Select the Preprocess tab.
+3. Click Open File.
+4. Load iris.arff.
+5. Observe the relation name.
+6. Observe the number of attributes and instances.
+7. Select an individual attribute.
+8. Observe minimum, maximum, mean and standard deviation.
+9. Observe missing and distinct values.
+10. Repeat for other attributes.
+
+Part B: Data Visualization
+
+1. Select the Preprocess tab.
+2. Select an attribute.
+3. Observe its histogram.
+4. Click Visualize All.
+5. Observe the distributions of all attributes.
+6. Select the Visualize tab.
+7. Choose a scatter plot.
+8. Select attributes for the X-axis and Y-axis.
+9. Select Class as the color attribute.
+10. Observe the relationship between attributes.
+11. Repeat the experiment using other datasets.
+
+### Expected Output
+
+Iris Dataset Summary:
+
+Relation: iris
+Number of instances: 150
+Number of attributes: 5
+Number of classes: 3
+
+Classes:
+
+- Iris-setosa: 50 instances
+- Iris-versicolor: 50 instances
+- Iris-virginica: 50 instances
+
+Example attribute: Sepal Length
+
+Minimum = 4.3
+Maximum = 7.9
+Mean = 5.843 approximately
+Standard deviation = 0.828 approximately
+
+### Result
+Thus, various datasets were summarized using statistical measures and visualized using the WEKA tool.
+
+
+---
+
+## EXPERIMENT 12: DATA PREPROCESSING TECHNIQUES
+
+### Aim
+To demonstrate various data preprocessing techniques using WEKA.
+
+### Software Requirements
+- WEKA Tool
+- Sample ARFF dataset
+
+### Theory
+Data preprocessing is the process of converting raw data into a clean and suitable format before applying data mining algorithms.
+
+It improves the quality of data and helps produce reliable results.
+
+### Data Preprocessing Techniques
+
+1. Data Cleaning:
+   Removes or handles missing, duplicate and incorrect data.
+
+2. Data Integration:
+   Combines data from multiple sources.
+
+3. Data Transformation:
+   Converts data into a suitable format.
+
+4. Data Reduction:
+   Reduces the size or number of attributes.
+
+5. Normalization:
+   Scales numeric values into a specified range.
+
+6. Discretization:
+   Converts continuous values into intervals.
+
+### Dataset
+
+@relation Student
+
+@attribute Age numeric
+@attribute Marks numeric
+@attribute Attendance numeric
+@attribute Result {Pass,Fail}
+
+@data
+20,85,90,Pass
+21,?,80,Pass
+20,35,40,Fail
+22,90,95,Pass
+?,45,50,Fail
+20,85,90,Pass
+
+### Procedure
+
+1. Open Notepad and create the above dataset.
+2. Save it as student.arff.
+3. Open WEKA and select Explorer.
+4. Select the Preprocess tab.
+5. Load student.arff.
+
+### Technique 1: Handling Missing Values
+
+1. Click Choose under Filter.
+2. Select unsupervised -> attribute.
+3. Select ReplaceMissingValues.
+4. Click Apply.
+5. Observe the replaced missing values.
+
+Missing numeric values are replaced using the mean.
+Missing nominal values are replaced using the mode.
+
+### Technique 2: Removing Duplicate Records
+
+1. Click Choose under Filter.
+2. Select unsupervised -> instance.
+3. Select RemoveDuplicates.
+4. Click Apply.
+5. Observe the reduced number of instances.
+
+### Technique 3: Normalization
+
+1. Click Choose under Filter.
+2. Select unsupervised -> attribute.
+3. Select Normalize.
+4. Click Apply.
+5. Observe the normalized numeric values.
+
+Formula:
+
+X(new) = (X - Minimum) / (Maximum - Minimum)
+
+The default normalization range is 0 to 1.
+
+### Technique 4: Standardization
+
+1. Click Choose under Filter.
+2. Select unsupervised -> attribute.
+3. Select Standardize.
+4. Click Apply.
+5. Observe the transformed values.
+
+Formula:
+
+Z = (X - Mean) / Standard Deviation
+
+### Technique 5: Discretization
+
+1. Click Choose under Filter.
+2. Select unsupervised -> attribute.
+3. Select Discretize.
+4. Open the filter properties.
+5. Set the required number of bins.
+6. Click Apply.
+7. Observe the converted intervals.
+
+### Technique 6: Attribute Removal
+
+1. Select the unwanted attribute.
+2. Click Remove.
+3. Observe the reduced number of attributes.
+
+Alternatively, use the Remove filter.
+
+Note: Reload the original dataset before demonstrating each independent preprocessing technique.
+
+### Expected Output
+
+| Technique | Output |
+|-----------|--------|
+| ReplaceMissingValues | Missing values replaced |
+| RemoveDuplicates | Duplicate records removed |
+| Normalize | Numeric values scaled to 0-1 |
+| Standardize | Values transformed using mean and standard deviation |
+| Discretize | Numeric values converted into intervals |
+| Remove | Unnecessary attributes removed |
+
+### Result
+Thus, various data preprocessing techniques were successfully demonstrated using the WEKA data mining tool.
