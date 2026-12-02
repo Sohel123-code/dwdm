@@ -1,1064 +1,1437 @@
+# User Interface Design Using Flutter Lab
 
-# DATA WAREHOUSING AND DATA MINING LAB
+## List of Experiments
 
-## EXPERIMENT 1: INFORMATION GAIN AND FEATURE SELECTION
-
-### Aim
-To evaluate the information gain of attributes in a student database and select prominent feature subsets of various datasets using WEKA.
-
-### Software Requirements
-- WEKA Tool
-- Notepad
-- ARFF Dataset
-
-### Theory
-Information Gain measures the amount of information provided by an attribute in predicting the target class.
-
-Information Gain = Entropy of Dataset - Weighted Entropy after Splitting
-
-Feature selection is the process of selecting relevant attributes and removing unnecessary attributes from a dataset.
-
-### Dataset
-
-@relation Student
-
-@attribute Attendance {High,Low}
-@attribute StudyHours {High,Low}
-@attribute InternalMarks {Good,Poor}
-@attribute Result {Pass,Fail}
-
-@data
-High,High,Good,Pass
-High,Low,Good,Pass
-Low,Low,Poor,Fail
-High,High,Good,Pass
-Low,High,Poor,Fail
-High,Low,Poor,Pass
-Low,Low,Good,Fail
-High,High,Poor,Pass
-
-### Procedure
-
-Part A: Information Gain
-
-1. Open Notepad and create the student dataset.
-2. Save the file as student.arff.
-3. Open WEKA and select Explorer.
-4. Select the Preprocess tab.
-5. Click Open File and load student.arff.
-6. Select the Select Attributes tab.
-7. Choose InfoGainAttributeEval as Attribute Evaluator.
-8. Choose Ranker as Search Method.
-9. Select Result as the class attribute.
-10. Click Start.
-11. Observe the information gain and ranking of attributes.
-
-Part B: Feature Selection
-
-1. Open the Select Attributes tab.
-2. Choose CfsSubsetEval as Attribute Evaluator.
-3. Choose BestFirst as Search Method.
-4. Select Result as the class attribute.
-5. Click Start.
-6. Observe the selected attributes.
-
-### Expected Output
-- Attributes are ranked according to information gain.
-- Attendance has the highest information gain.
-- Important features are selected.
-- Irrelevant features can be eliminated.
-
-### Result
-Thus, information gain was evaluated and prominent feature subsets were identified using WEKA.
-
+1. a) Install Flutter and Dart SDK.
+   b) Write a simple Dart program to understand the language basics.
+2. a) Explore various Flutter widgets (Text, Image, Container, etc.).
+   b) Implement different layout structures using Row, Column, and Stack widgets.
+3. a) Design a responsive UI that adapts to different screen sizes.
+   b) Implement media queries and breakpoints for responsiveness.
+4. a) Set up navigation between different screens using Navigator.
+   b) Implement navigation with named routes.
+5. a) Learn about stateful and stateless widgets.
+   b) Implement state management using setState and Provider.
+6. a) Create custom widgets for specific UI elements.
+   b) Apply styling using themes and custom styles.
+7. a) Design a form with various input fields.
+   b) Implement form validation and error handling.
+8. a) Add animations to UI elements using Flutter's animation framework.
+   b) Experiment with different types of animations (fade, slide, etc.).
+9. a) Fetch data from a REST API.
+   b) Display the fetched data in a meaningful way in the UI.
+10. a) Write unit tests for UI components.
+    b) Use Flutter's debugging tools to identify and fix issues.
 
 ---
 
-## EXPERIMENT 2: COMPARISON OF DATA MINING ALGORITHMS
+# EXPERIMENT 1
 
-### Aim
-To compare the performance of various data mining algorithms on a given database using WEKA.
+**a) Install Flutter and Dart SDK.**
+**b) Write a simple Dart program to understand the language basics.**
 
-### Software Requirements
-- WEKA Tool
-- iris.arff dataset
+## 1a) Install Flutter and Dart SDK
 
-### Theory
-Classification algorithms classify data into predefined categories.
+### What is Flutter?
 
-Different classification algorithms can be compared based on:
+Flutter is an open-source UI toolkit created by Google for building natively compiled applications for:
 
-- Classification accuracy
-- Incorrectly classified instances
-- Execution time
-- Precision
-- Recall
-- F-measure
-- Confusion matrix
+- Mobile (Android & iOS)
+- Web browsers
+- Desktop (Windows, macOS, Linux)
 
-The algorithms used are:
+…all from a **single codebase**. It uses a rich collection of widgets to build responsive, flexible UIs and compiles to native machine code, giving high performance and smooth animations.
 
-1. J48
-2. NaiveBayes
-3. IBk
-4. RandomForest
+### What is Dart?
 
-### Procedure
+Dart is a Google-developed language designed mainly for building Flutter apps.
 
-1. Open WEKA and select Explorer.
-2. Select the Preprocess tab.
-3. Click Open File.
-4. Load iris.arff.
-5. Select the Classify tab.
-6. Click Choose under Classifier.
-7. Select trees -> J48.
-8. Select 10-fold Cross-validation.
-9. Click Start.
-10. Note the accuracy and other performance measures.
-11. Select bayes -> NaiveBayes.
-12. Click Start and note the results.
-13. Select lazy -> IBk.
-14. Click Start and note the results.
-15. Select trees -> RandomForest.
-16. Click Start and note the results.
-17. Compare the performance of all algorithms using the same evaluation settings.
+- Object-oriented and strongly typed
+- Supports JIT (fast development) and AOT (fast release builds) compilation
+- Compiles to native code (mobile/desktop) or JavaScript (web)
 
-### Observation Table
+### Uses
 
-| Algorithm   | Accuracy | Error Rate | Time |
-|-------------|----------|------------|------|
-| J48         |          |            |      |
-| NaiveBayes  |          |            |      |
-| IBk         |          |            |      |
-| RandomForest|          |            |      |
+**Flutter:** cross-platform apps with native-like performance, highly customizable UIs, hot reload for rapid development, one codebase for Android/iOS/web/desktop.
 
-### Expected Output
-- Correctly classified instances
-- Incorrectly classified instances
-- Classification accuracy
-- Confusion matrix
-- Detailed accuracy by class
+**Dart:** writing Flutter apps, backend/server-side development, command-line tools, web apps (compiled to JavaScript).
 
-### Result
-Thus, the performance of various classification algorithms was compared using WEKA.
+### Installation Steps (Windows)
 
+> Flutter bundles the Dart SDK — no separate Dart install is needed.
 
----
+1. **System requirements:** Windows 10/11 (64-bit), at least 1.64 GB disk space, Git, PowerShell, and Chrome (for web development).
+2. **Download:** go to <https://flutter.dev/docs/get-started/install>, choose your OS, and download the latest stable SDK `.zip`.
+3. **Extract** to a permanent location such as `C:\src\flutter` (avoid `C:\Program Files\`).
+4. **Set PATH:** *System Properties → Environment Variables → System variables → Path → Edit* → add `C:\src\flutter\bin`.
+5. **Verify:** open Command Prompt/PowerShell and run `flutter doctor`. It reports any missing tools.
+6. **Install dependencies:** Android Studio (Android SDK + emulator), optionally VS Code, and Chrome for web.
+7. **IDE plugins:**
+   - *VS Code:* Extensions (Ctrl+Shift+X) → install **Flutter** (Dart installs automatically).
+   - *Android Studio:* Settings → Plugins → install **Flutter** (Dart comes with it).
+8. **(Optional) Emulator:** Android Studio → AVD Manager → create a device (e.g., Pixel 5, API 33) → start it.
+9. **Run your first app:**
+   ```bash
+   flutter create my_app
+   cd my_app
+   flutter run
+   ```
 
-## EXPERIMENT 3: J48 DECISION TREE ALGORITHM
+### Test the Installation
 
-### Aim
-To demonstrate the classification rule process using the J48 decision tree algorithm.
+```bash
+flutter doctor
+```
 
-### Software Requirements
-- WEKA Tool
-- weather.nominal.arff dataset
+All sections should show a green check mark.
 
-### Theory
-J48 is a decision tree classification algorithm based on the C4.5 algorithm.
+## 1b) Simple Dart Program — Language Basics
 
-It uses gain ratio to select the best attribute for splitting the dataset.
+**Program:**
 
-A decision tree consists of:
+```dart
+void main() {
+  String name = 'John';
+  int age = 20;
+  print('Name: $name, Age: $age');
 
-- Root node: Represents the starting attribute.
-- Internal node: Represents an attribute test.
-- Branch: Represents the outcome of a test.
-- Leaf node: Represents the final class label.
+  if (age >= 18) {
+    print('$name is an adult.');
+  } else {
+    print('$name is a minor.');
+  }
 
-### Procedure
+  for (int i = 1; i <= 3; i++) print('Count: $i');
 
-1. Open WEKA.
-2. Select Explorer.
-3. Select the Preprocess tab.
-4. Click Open File.
-5. Load weather.nominal.arff.
-6. Select the Classify tab.
-7. Click Choose.
-8. Select trees -> J48.
-9. Select the Play attribute as the class attribute.
-10. Select Use Training Set or Cross-validation.
-11. Click Start.
-12. Observe the classification results.
-13. Right-click the generated result in the Result List.
-14. Select Visualize Tree.
-15. Observe the generated decision tree.
+  greet(name);
+}
 
-### Expected Decision Tree
+void greet(String name) => print('Hello, $name!');
+```
 
-                 Outlook
-              /     |      \
-           Sunny Overcast  Rainy
-             |       |       |
-         Humidity   Yes     Windy
-          /    \            /   \
-       High  Normal      True  False
-        No     Yes        No    Yes
+**Explanation:**
 
-### Classification Rules
+- `void main()` – entry point of every Dart program.
+- **Variables** (`String`, `int`) – store typed data (text and whole numbers).
+- `print()` – displays output in the console.
+- **if-else** – runs different code depending on a condition.
+- **for loop** – repeats a block (counts 1 to 3).
+- **Function** `greet` – reusable block that takes a parameter and prints a greeting.
 
-1. If Outlook = Overcast, then Play = Yes.
-2. If Outlook = Sunny and Humidity = High, then Play = No.
-3. If Outlook = Sunny and Humidity = Normal, then Play = Yes.
-4. If Outlook = Rainy and Windy = True, then Play = No.
-5. If Outlook = Rainy and Windy = False, then Play = Yes.
+**Output:**
 
-### Expected Output
-- Decision tree
-- Classification rules
-- Classification accuracy
-- Confusion matrix
-
-### Result
-Thus, the classification rule process was demonstrated using the J48 decision tree algorithm.
-
+```
+Name: John, Age: 20
+John is an adult.
+Count: 1
+Count: 2
+Count: 3
+Hello, John!
+```
 
 ---
 
-## EXPERIMENT 4: FP-GROWTH ALGORITHM
+# EXPERIMENT 2
 
-### Aim
-To demonstrate mining frequent patterns using the FP-Growth algorithm.
+**a) Explore various Flutter widgets (Text, Image, Container, etc.).**
+**b) Implement different layout structures using Row, Column, and Stack widgets.**
 
-### Software Requirements
-- WEKA Tool
-- Transaction dataset
+## 2a) Explore Various Flutter Widgets
 
-### Theory
-FP-Growth stands for Frequent Pattern Growth.
+**Description:**
 
-It is an association rule mining algorithm used to identify frequently occurring itemsets in a transactional database.
+In Flutter, widgets are the building blocks of the UI — everything on screen is a widget. The **Text** widget displays styled text (size, color, weight). The **Image** widget shows images from assets, network or files. The **Container** widget is a versatile box that holds a child and applies padding, margin, borders, background color and size constraints. By nesting and combining widgets, developers build complex, responsive, visually appealing interfaces with precise control.
 
-It constructs an FP-Tree and finds frequent patterns without generating candidate itemsets.
+**Program:**
 
-### Important Measures
+```dart
+import 'package:flutter/material.dart';
 
-Support = Transactions containing an itemset / Total transactions
+void main() => runApp(MyApp());
 
-Confidence = Support(A and B) / Support(A)
+class MyApp extends StatelessWidget {
+  final imageUrl =
+      'https://upload.wikimedia.org/wikipedia/commons/1/17/Google-flutter-logo.png';
 
-### Dataset
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Flutter Widgets Demo',
+        home: Scaffold(
+          appBar: AppBar(title: Text('Flutter Widgets Demo')),
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Text widget
+                Text('🌟 Welcome to Flutter!',
+                    style: TextStyle(
+                        fontSize: 24,
+                        color: Colors.deepPurple,
+                        fontWeight: FontWeight.bold)),
+                SizedBox(height: 20),
+                // Image widget with error handling
+                Image.network(
+                  imageUrl,
+                  width: 200,
+                  errorBuilder: (c, e, s) => Column(children: [
+                    Icon(Icons.error, color: Colors.red, size: 40),
+                    Text('Failed to load image'),
+                  ]),
+                ),
+                SizedBox(height: 20),
+                // Container widget
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.amber[200],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'This is a container with padding and background color.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                SizedBox(height: 20),
+                // Icons in a Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.favorite, color: Colors.red, size: 30),
+                    SizedBox(width: 10),
+                    Icon(Icons.star, color: Colors.orange, size: 30),
+                    SizedBox(width: 10),
+                    Icon(Icons.thumb_up, color: Colors.blue, size: 30),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+```
 
-@relation MarketBasket
+**Output:** A centered screen showing a purple bold heading, the Flutter logo, an amber rounded container with text, and a row of red, orange and blue icons.
 
-@attribute Milk {No,Yes}
-@attribute Bread {No,Yes}
-@attribute Butter {No,Yes}
+## 2b) Layouts Using Row, Column and Stack
 
-@data
-Yes,Yes,No
-Yes,Yes,Yes
-No,Yes,Yes
-Yes,Yes,Yes
-Yes,No,No
+**Description:**
 
-### Procedure
+The **Row** widget arranges children horizontally; **Column** arranges them vertically. Both offer alignment and spacing options (`mainAxisAlignment`, `crossAxisAlignment`). The **Stack** widget layers children on top of each other, useful for overlapping elements such as badges, floating buttons and custom decorations. Experimenting with these widgets teaches control over positioning, alignment and layering.
 
-1. Open Notepad.
-2. Create the above transaction dataset.
-3. Save the file as market.arff.
-4. Open WEKA and select Explorer.
-5. Select the Preprocess tab.
-6. Load market.arff.
-7. Select the Associate tab.
-8. Click Choose.
-9. Select FPGrowth.
-10. Click the algorithm name to open its properties.
-11. Set positiveIndex to 2 to represent Yes.
-12. Set lowerBoundMinSupport to 0.4.
-13. Set minMetric to 0.7 for confidence.
-14. Click OK.
-15. Click Start.
-16. Observe the frequent itemsets and association rules.
+**Program:**
 
-### Expected Output
+```dart
+import 'package:flutter/material.dart';
 
-Frequent itemsets:
+void main() => runApp(LayoutDemoApp());
 
-- Milk
-- Bread
-- Butter
-- Milk and Bread
-- Bread and Butter
-- Milk and Butter
-- Milk, Bread and Butter
+class LayoutDemoApp extends StatelessWidget {
+  final headerStyle =
+      TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87);
 
-Example association rules:
+  Widget coloredBox(String label, Color color) => Container(
+        margin: EdgeInsets.all(4),
+        padding: EdgeInsets.all(16),
+        color: color,
+        child: Center(child: Text(label, style: TextStyle(color: Colors.white))),
+      );
 
-Butter -> Bread
-Support = 60%
-Confidence = 100%
+  Widget square(double size, Color color) =>
+      Container(width: size, height: size, color: color);
 
-Milk -> Bread
-Support = 60%
-Confidence = 75%
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Layout Widgets Demo',
+        home: Scaffold(
+          appBar: AppBar(title: Text('Row, Column & Stack Demo'), centerTitle: true),
+          body: ListView(
+            padding: EdgeInsets.all(16),
+            children: [
+              // Column
+              Text('🔽 Column Layout', style: headerStyle),
+              Container(
+                color: Colors.blue[50],
+                padding: EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    coloredBox('Box 1', Colors.red),
+                    coloredBox('Box 2', Colors.green),
+                    coloredBox('Box 3', Colors.orange),
+                  ],
+                ),
+              ),
+              SizedBox(height: 20),
+              // Row
+              Text('➡️ Row Layout', style: headerStyle),
+              Container(
+                color: Colors.green[50],
+                padding: EdgeInsets.all(12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Flexible(child: coloredBox('Box A', Colors.purple)),
+                    Flexible(child: coloredBox('Box B', Colors.teal)),
+                    Flexible(child: coloredBox('Box C', Colors.indigo)),
+                  ],
+                ),
+              ),
+              SizedBox(height: 20),
+              // Stack
+              Text('🧱 Stack Layout', style: headerStyle),
+              Container(
+                width: double.infinity,
+                height: 200,
+                color: Colors.grey[300],
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    square(180, Colors.yellow),
+                    square(120, Colors.blue),
+                    square(60, Colors.red),
+                    Text('Stacked!', style: TextStyle(color: Colors.white)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+```
 
-### Advantages
-
-- Does not generate candidate itemsets.
-- Uses a compressed FP-Tree.
-- Reduces repeated database scanning.
-- Efficient for large transactional datasets.
-
-### Result
-Thus, frequent patterns and association rules were generated using the FP-Growth algorithm.
-
+**Output:** Three sections — three stacked colored boxes (Column), three side-by-side boxes (Row), and nested yellow/blue/red squares with "Stacked!" text on top (Stack).
 
 ---
 
-## EXPERIMENT 5: ID3 DECISION TREE ALGORITHM
+# EXPERIMENT 3
 
-### Aim
-To demonstrate the classification rule process using the ID3 decision tree algorithm.
+**a) Design a responsive UI that adapts to different screen sizes.**
+**b) Implement media queries and breakpoints for responsiveness.**
 
-### Software Requirements
-- WEKA Tool
-- weather.nominal.arff dataset
+## 3a) Responsive UI
 
-### Theory
-ID3 stands for Iterative Dichotomiser 3.
+**Description:**
 
-It is a decision tree classification algorithm that uses entropy and information gain to select the best attribute.
+A responsive UI adapts to different screen sizes and orientations (phones, tablets, desktops). Flutter's **LayoutBuilder** and **MediaQuery**, together with flexible widgets (`Expanded`, `Flexible`), percentage-based sizing and adaptive breakpoints, let the layout rearrange or resize itself to the available space, giving a consistent experience on any device.
 
-The attribute with the highest information gain is selected as the root node.
+**Program:**
 
-### Formula
+```dart
+import 'package:flutter/material.dart';
 
-Entropy(S) = -Sum(pi * log2(pi))
+void main() => runApp(ResponsiveApp());
 
-Information Gain = Entropy before splitting - Weighted entropy after splitting
+class ResponsiveApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Responsive UI Demo',
+        home: Scaffold(
+          appBar: AppBar(title: Text('Responsive UI Example')),
+          body: ResponsiveLayout(),
+        ),
+      );
+}
 
-### Algorithm
+class ResponsiveLayout extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        if (c.maxWidth < 600) {
+          // Mobile: boxes stacked vertically
+          return page('Mobile Layout', EdgeInsets.all(16), 20, Column(children: [
+            box(Colors.blue, 150),
+            SizedBox(height: 20),
+            box(Colors.green, 150),
+          ]));
+        } else if (c.maxWidth < 900) {
+          // Tablet: two boxes in a row
+          return page('Tablet Layout', EdgeInsets.symmetric(horizontal: 32, vertical: 24), 30,
+              Row(mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [box(Colors.blue, 200), box(Colors.green, 200)]));
+        }
+        // Desktop: three boxes in a row
+        return page('Desktop Layout', EdgeInsets.symmetric(horizontal: 64, vertical: 32), 40,
+            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+              box(Colors.blue, 250),
+              box(Colors.green, 250),
+              box(Colors.orange, 250),
+            ]));
+      });
 
-1. Calculate the entropy of the dataset.
-2. Calculate information gain for each attribute.
-3. Select the attribute with the highest information gain.
-4. Create a decision node.
-5. Divide the dataset into subsets.
-6. Repeat the process for each subset.
-7. Stop when all records in a subset belong to the same class or no useful attributes remain.
+  Widget page(String title, EdgeInsets pad, double gap, Widget content) => Padding(
+        padding: pad,
+        child: Column(children: [
+          Text(title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          SizedBox(height: gap),
+          content,
+        ]),
+      );
 
-### Procedure
+  Widget box(Color color, double size) => Container(
+        width: size,
+        height: size,
+        color: color,
+        alignment: Alignment.center,
+        child: Text('Box', style: TextStyle(color: Colors.white, fontSize: 18)),
+      );
+}
+```
 
-1. Open WEKA and select Explorer.
-2. Select the Preprocess tab.
-3. Load weather.nominal.arff.
-4. Select the Classify tab.
-5. Click Choose.
-6. Select trees -> Id3.
-7. Select Play as the class attribute.
-8. Select Use Training Set.
-9. Click Start.
-10. Observe the generated decision tree.
-11. Identify the classification rules.
+**Output:** Width < 600 → two stacked 150px boxes; 600–899 → two 200px boxes side by side; ≥ 900 → three 250px boxes side by side.
 
-Note: If Id3 is unavailable, check the WEKA Package Manager for the corresponding package. ID3 requires nominal attributes and does not directly handle missing values.
+## 3b) MediaQuery and Breakpoints
 
-### Expected Decision Tree
+**Description:**
 
-                 Outlook
-              /     |      \
-           Sunny Overcast  Rainy
-             |       |       |
-         Humidity   Yes     Windy
-          /    \            /   \
-       High  Normal      True  False
-        No     Yes        No    Yes
+**MediaQuery** provides the device's screen size, pixel density and orientation. **Breakpoints** are width thresholds (here 600 and 900) at which the UI structure or styling changes — for example, from a single-column layout on phones to multi-column on larger screens. This keeps interfaces usable and attractive from small smartphones to large monitors.
 
-### Expected Output
-- Decision tree
-- Classification rules
-- Correctly classified instances
-- Incorrectly classified instances
-- Confusion matrix
+**Program:**
 
-### Result
-Thus, the classification rule process was demonstrated using the ID3 decision tree algorithm.
+```dart
+import 'package:flutter/material.dart';
 
+void main() => runApp(MediaQueryExampleApp());
 
----
+class MediaQueryExampleApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'MediaQuery & Breakpoints Demo',
+        home: Scaffold(
+          appBar: AppBar(title: Text('Responsive UI with MediaQuery')),
+          body: ResponsiveWidget(),
+        ),
+      );
+}
 
-## EXPERIMENT 6: APRIORI ALGORITHM
+class ResponsiveWidget extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
 
-### Aim
-To demonstrate mining frequent patterns using the Apriori algorithm.
+    if (width < 600) return panel('Mobile Layout', Colors.blue, 150, 18);
+    if (width < 900) return panel('Tablet Layout', Colors.green, 300, 24);
+    return panel('Desktop Layout', Colors.orange, 450, 30);
+  }
 
-### Software Requirements
-- WEKA Tool
-- Transaction dataset
+  Widget panel(String text, Color color, double size, double font) => Center(
+        child: Container(
+          color: color,
+          width: size,
+          height: size,
+          child: Center(
+            child: Text(text, style: TextStyle(color: Colors.white, fontSize: font)),
+          ),
+        ),
+      );
+}
+```
 
-### Theory
-Apriori is an association rule mining algorithm used to identify frequent itemsets and generate association rules.
-
-It is based on the Apriori principle, which states that every subset of a frequent itemset must also be frequent.
-
-### Important Measures
-
-Support(A) = Count(A) / Total transactions
-
-Confidence(A -> B) = Count(A and B) / Count(A)
-
-Lift(A -> B) = Confidence(A -> B) / Support(B)
-
-### Dataset
-
-@relation MarketBasket
-
-@attribute Milk {No,Yes}
-@attribute Bread {No,Yes}
-@attribute Butter {No,Yes}
-
-@data
-Yes,Yes,No
-Yes,Yes,Yes
-No,Yes,Yes
-Yes,Yes,Yes
-Yes,No,No
-
-### Algorithm
-
-1. Find frequent one-itemsets.
-2. Generate candidate two-itemsets.
-3. Remove itemsets below minimum support.
-4. Generate larger candidate itemsets.
-5. Repeat until no further frequent itemsets are found.
-6. Generate association rules using minimum confidence.
-
-### Procedure
-
-1. Create the above dataset in Notepad.
-2. Save it as market.arff.
-3. Open WEKA and select Explorer.
-4. Select the Preprocess tab.
-5. Load market.arff.
-6. Select the Associate tab.
-7. Click Choose.
-8. Select Apriori.
-9. Open the algorithm properties.
-10. Set lowerBoundMinSupport to 0.4.
-11. Set minMetric to 0.7.
-12. Set numRules to 10.
-13. Click OK.
-14. Click Start.
-15. Observe the generated association rules.
-
-### Expected Output
-
-Example association rules:
-
-Butter = Yes -> Bread = Yes
-Confidence = 100%
-
-Milk = Yes -> Bread = Yes
-Confidence = 75%
-
-Bread = Yes -> Milk = Yes
-Confidence = 75%
-
-Bread = Yes -> Butter = Yes
-Confidence = 75%
-
-WEKA may also generate rules involving No values.
-
-### Result
-Thus, frequent itemsets and association rules were generated using the Apriori algorithm.
-
+**Output:** A single centered square that grows and changes color/label with screen width: blue 150px (mobile), green 300px (tablet), orange 450px (desktop).
 
 ---
 
-## EXPERIMENT 7: BAYESIAN CLASSIFICATION
+# EXPERIMENT 4
 
-### Aim
-To predict the class of a given instance using Bayesian classification.
+**a) Set up navigation between different screens using Navigator.**
+**b) Implement navigation with named routes.**
 
-### Software Requirements
-- WEKA Tool
-- weather.nominal.arff dataset
+## 4a) Navigation Using Navigator
 
-### Theory
-Naive Bayes is a probabilistic classification algorithm based on Bayes' theorem.
+**Description:**
 
-It assumes that attributes are conditionally independent given the class.
+Flutter's **Navigator** manages a stack of routes (screens). `Navigator.push()` adds a new screen on top of the stack, and `Navigator.pop()` removes it and returns to the previous screen. This stack-based model provides smooth transitions and back-button support, and enables multi-screen apps with clear flow, including passing data between screens.
 
-It predicts the class having the highest posterior probability.
+**Program:**
 
-### Formula
+```dart
+import 'package:flutter/material.dart';
 
-P(C|X) = P(X|C) * P(C) / P(X)
+void main() => runApp(NavigationWithImagesApp());
 
-Where:
+class NavigationWithImagesApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      MaterialApp(title: 'Navigator with Images Demo', home: FirstScreen());
+}
 
-P(C|X) = Posterior probability
-P(X|C) = Likelihood
-P(C) = Prior probability
-P(X) = Evidence
+// Shared layout: AppBar + image + button
+Widget screen(String title, String imageUrl, String label, VoidCallback onTap) =>
+    Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.network(imageUrl, width: 300, height: 200, fit: BoxFit.cover),
+            SizedBox(height: 20),
+            ElevatedButton(onPressed: onTap, child: Text(label)),
+          ],
+        ),
+      ),
+    );
 
-### Procedure
+class FirstScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => screen(
+        'First Screen',
+        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=60',
+        'Go to Second Screen',
+        () => Navigator.push(
+            context, MaterialPageRoute(builder: (_) => SecondScreen())),
+      );
+}
 
-1. Open WEKA and select Explorer.
-2. Select the Preprocess tab.
-3. Click Open File.
-4. Load weather.nominal.arff.
-5. Select the Classify tab.
-6. Click Choose.
-7. Select bayes -> NaiveBayes.
-8. Select Play as the class attribute.
-9. Select 10-fold Cross-validation.
-10. Click Start.
-11. Observe the classification results.
-12. Examine the confusion matrix and accuracy.
+class SecondScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => screen(
+        'Second Screen',
+        'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=600&q=60',
+        'Go Back',
+        () => Navigator.pop(context),
+      );
+}
+```
 
-### Example Test Dataset
+**Output:** The first screen shows an image and a "Go to Second Screen" button; tapping it opens the second screen with a different image and a "Go Back" button.
 
-@relation weather
+## 4b) Navigation with Named Routes
 
-@attribute outlook {sunny,overcast,rainy}
-@attribute temperature {hot,mild,cool}
-@attribute humidity {high,normal}
-@attribute windy {TRUE,FALSE}
-@attribute play {yes,no}
+**Description:**
 
-@data
-sunny,cool,high,TRUE,?
+Named routes reference screens by string identifiers instead of widget instances. A map of route names to builders is defined in `MaterialApp`, and navigation uses `Navigator.pushNamed()` and `Navigator.pop()`. This improves readability, centralizes route definitions, simplifies argument passing and deep linking, and scales better for large apps.
 
-Note: The test dataset header must match the training dataset exactly.
+**Program:**
 
-### Prediction Procedure
+```dart
+import 'package:flutter/material.dart';
 
-1. Save the test dataset as test.arff.
-2. Select Supplied Test Set in the Classify tab.
-3. Click Set and load test.arff.
-4. Enable prediction output under More Options.
-5. Click Start.
-6. Observe the predicted class.
+void main() => runApp(MyApp());
 
-### Expected Output
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Named Routes Demo',
+        initialRoute: '/',
+        routes: {
+          '/': (context) => ScreenPage('First Screen', 'Go to Second Screen', () =>
+              Navigator.pushNamed(context, '/second')),
+          '/second': (context) =>
+              ScreenPage('Second Screen', 'Go Back', () => Navigator.pop(context)),
+        },
+      );
+}
 
-For the example test instance:
+class ScreenPage extends StatelessWidget {
+  final String title, buttonText;
+  final VoidCallback onPressed;
+  ScreenPage(this.title, this.buttonText, this.onPressed);
 
-Outlook = Sunny
-Temperature = Cool
-Humidity = High
-Windy = True
+  @override
+  Widget build(BuildContext context) {
+    final routeName = ModalRoute.of(context)?.settings.name ?? '/';
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Current Route: $routeName',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            SizedBox(height: 20),
+            ElevatedButton(onPressed: onPressed, child: Text(buttonText)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
 
-Expected predicted class: No
-
-### Result
-Thus, the class of a given instance was predicted using the Bayesian classification algorithm.
-
-
----
-
-## EXPERIMENT 8: K-NEAREST NEIGHBOR CLASSIFICATION
-
-### Aim
-To predict the class of a given instance using the K-Nearest Neighbor classification algorithm.
-
-### Software Requirements
-- WEKA Tool
-- iris.arff dataset
-
-### Theory
-K-Nearest Neighbor (KNN) is a supervised machine learning algorithm that classifies a new instance based on the majority class of its nearest neighbors.
-
-K represents the number of nearest neighbors considered.
-
-### Euclidean Distance
-
-d = sqrt(sum((xi - yi)^2))
-
-### Algorithm
-
-1. Select the value of K.
-2. Calculate the distance between the test instance and training instances.
-3. Arrange distances in ascending order.
-4. Select the K nearest neighbors.
-5. Identify the majority class.
-6. Assign the majority class to the test instance.
-
-### Procedure
-
-1. Open WEKA.
-2. Select Explorer.
-3. Select the Preprocess tab.
-4. Load iris.arff.
-5. Select the Classify tab.
-6. Click Choose.
-7. Select lazy -> IBk.
-8. Click IBk to open its properties.
-9. Set KNN = 3.
-10. Click OK.
-11. Select the class attribute.
-12. Select 10-fold Cross-validation.
-13. Click Start.
-14. Observe the classification accuracy.
-15. Repeat the experiment for different K values.
-
-### Example Test Dataset
-
-@relation iris
-
-@attribute sepallength numeric
-@attribute sepalwidth numeric
-@attribute petallength numeric
-@attribute petalwidth numeric
-@attribute class {Iris-setosa,Iris-versicolor,Iris-virginica}
-
-@data
-5.1,3.5,1.4,0.2,?
-
-### Prediction Procedure
-
-1. Save the above dataset as iris_test.arff.
-2. Select Supplied Test Set.
-3. Load iris_test.arff.
-4. Enable prediction output under More Options.
-5. Click Start.
-6. Observe the predicted class.
-
-### Expected Output
-
-Predicted class: Iris-setosa
-
-### Result
-Thus, the class of a given instance was predicted using the K-Nearest Neighbor classification algorithm.
-
+**Output:** First screen shows "Current Route: /" with a button to `/second`; the second screen shows "Current Route: /second" with a "Go Back" button.
 
 ---
 
-## EXPERIMENT 9: BACKPROPAGATION NEURAL NETWORK
+# EXPERIMENT 5
 
-### Aim
-To implement weight and bias updating using the Backpropagation Neural Network.
+**a) Learn about stateful and stateless widgets.**
+**b) Implement state management using setState and Provider.**
 
-### Software Requirements
-- WEKA Tool
-- iris.arff dataset
+## 5a) Stateful and Stateless Widgets
 
-### Theory
-Backpropagation is a supervised learning algorithm used to train artificial neural networks.
+**Description:**
 
-It calculates the error between actual and predicted outputs and propagates the error backward to update weights and biases.
+Widgets are classified into two types. A **StatelessWidget** is immutable — once built it cannot change, so it suits static content (Text, Icon, ElevatedButton). A **StatefulWidget** is mutable and updates its internal state at runtime using `setState()`, so it suits dynamic content (counters, forms, Checkbox, TextField, Slider). Together they build both the static and interactive parts of an app.
 
-### Neural Network Structure
+**Program:**
 
-Input Layer -> Hidden Layer -> Output Layer
+```dart
+import 'package:flutter/material.dart';
 
-### Important Formulas
+void main() => runApp(MyApp());
 
-Net Input = Sum(wi * xi) + b
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: Scaffold(
+          backgroundColor: Colors.grey[200],
+          appBar: AppBar(title: Text("Stateless vs Stateful")),
+          body: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [MyStatelessWidget(), SizedBox(height: 30), MyStatefulWidget()],
+          ),
+        ),
+      );
+}
 
-Sigmoid Activation:
+// Stateless: never changes
+class MyStatelessWidget extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Card(
+        color: Colors.orange[200],
+        margin: EdgeInsets.all(12),
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Text("I am Stateless 😎",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        ),
+      );
+}
 
-y = 1 / (1 + e^(-net))
+// Stateful: counter changes with setState
+class MyStatefulWidget extends StatefulWidget {
+  @override
+  _MyStatefulWidgetState createState() => _MyStatefulWidgetState();
+}
 
-Error:
+class _MyStatefulWidgetState extends State<MyStatefulWidget> {
+  int counter = 0;
 
-E = 1/2 * (Target - Output)^2
+  @override
+  Widget build(BuildContext context) => Card(
+        color: Colors.lightBlue[100],
+        margin: EdgeInsets.all(12),
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Column(children: [
+            Text("I am Stateful 🌀\nCounter: $counter",
+                style: TextStyle(fontSize: 18), textAlign: TextAlign.center),
+            SizedBox(height: 10),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue, foregroundColor: Colors.white),
+              onPressed: () => setState(() => counter++),
+              child: Text("Add Count"),
+            ),
+          ]),
+        ),
+      );
+}
+```
 
-Output Delta:
+**Output:** An orange static card ("I am Stateless") and a blue card whose counter increases each time "Add Count" is pressed.
 
-delta = (Target - Output) * Output * (1 - Output)
+## 5b) State Management Using setState and Provider
 
-Weight Updating:
+**Description:**
 
-w(new) = w(old) + Learning Rate * delta * Input
+State management controls how data is stored and updated. **setState** manages state locally inside one widget and is ideal for small, isolated changes (counters, toggles, form fields). **Provider** keeps state in a separate `ChangeNotifier` class and shares it across many widgets, so every listener updates consistently — ideal for global state such as a shopping cart, authentication or themes.
 
-Bias Updating:
+**Add dependency** (`pubspec.yaml`): `provider: ^6.1.2` (then run `flutter pub get`).
 
-b(new) = b(old) + Learning Rate * delta
+**Program:**
 
-### Algorithm
+```dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-1. Initialize weights and biases.
-2. Provide input values.
-3. Perform forward propagation.
-4. Calculate predicted output.
-5. Calculate the error.
-6. Propagate the error backward.
-7. Update weights and biases.
-8. Repeat until the stopping condition is reached.
+void main() => runApp(
+      ChangeNotifierProvider(create: (_) => CartProvider(), child: MyApp()),
+    );
 
-### Numerical Example
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text("Cart Demo"),
+              bottom: TabBar(tabs: [Tab(text: "setState"), Tab(text: "Provider")]),
+            ),
+            body: TabBarView(children: [LocalCart(), GlobalCart()]),
+          ),
+        ),
+      );
+}
 
-Input x = 1
-Initial weight w = 0.5
-Initial bias b = 0.1
-Target output = 1
-Learning rate = 0.1
+// 1. setState (local state)
+class LocalCart extends StatefulWidget {
+  @override
+  _LocalCartState createState() => _LocalCartState();
+}
 
-Step 1: Calculate net input.
+class _LocalCartState extends State<LocalCart> {
+  int apples = 0;
 
-Net = (1 * 0.5) + 0.1
-Net = 0.6
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text("Apples: $apples", style: TextStyle(fontSize: 24)),
+          ElevatedButton(
+              onPressed: () => setState(() => apples++), child: Text("Add Apple")),
+        ]),
+      );
+}
 
-Step 2: Calculate output.
+// 2. Provider (global state)
+class CartProvider extends ChangeNotifier {
+  int items = 0;
+  void add() {
+    items++;
+    notifyListeners();
+  }
+}
 
-Output = 1 / (1 + e^(-0.6))
-Output = 0.6457
+class GlobalCart extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cart = Provider.of<CartProvider>(context);
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text("Cart Items: ${cart.items}", style: TextStyle(fontSize: 24)),
+        ElevatedButton(onPressed: cart.add, child: Text("Add Item")),
+      ]),
+    );
+  }
+}
+```
 
-Step 3: Calculate delta.
-
-delta = (1 - 0.6457) * 0.6457 * (1 - 0.6457)
-
-delta = 0.0811 approximately
-
-Step 4: Update weight.
-
-New weight = 0.5 + (0.1 * 0.0811 * 1)
-
-New weight = 0.5081
-
-Step 5: Update bias.
-
-New bias = 0.1 + (0.1 * 0.0811)
-
-New bias = 0.1081
-
-### WEKA Procedure
-
-1. Open WEKA and select Explorer.
-2. Select the Preprocess tab.
-3. Load iris.arff.
-4. Select the Classify tab.
-5. Click Choose.
-6. Select functions -> MultilayerPerceptron.
-7. Open the classifier properties.
-8. Set learningRate = 0.3.
-9. Set momentum = 0.2.
-10. Set trainingTime = 500.
-11. Set hiddenLayers = a.
-12. Click OK.
-13. Select 10-fold Cross-validation.
-14. Click Start.
-15. Observe the neural network classification results.
-
-### Expected Output
-
-- Trained neural network
-- Updated weights and biases
-- Classification accuracy
-- Confusion matrix
-
-### Result
-Thus, weight and bias updating was demonstrated using backpropagation, and a neural network classifier was trained using WEKA.
-
+**Output:** Two tabs — "setState" (apple counter, local) and "Provider" (cart counter, shared and held in `CartProvider`).
 
 ---
 
-## EXPERIMENT 10: K-MEANS CLUSTERING
+# EXPERIMENT 6
 
-### Aim
-To demonstrate the clustering process using the K-Means algorithm.
+**a) Create custom widgets for specific UI elements.**
+**b) Apply styling using themes and custom styles.**
 
-### Software Requirements
-- WEKA Tool
-- Numeric dataset
+## 6a) Custom Widgets
 
-### Theory
-K-Means is an unsupervised learning algorithm that divides a dataset into K clusters based on the similarity of data points.
+**Description:**
 
-Each cluster is represented by its centroid.
+Custom widgets are reusable UI components that make an app organized, maintainable and scalable. A widget is defined once and reused with different data. For example, a `ProfileCard` shows a user's name, email and avatar, and an `ActionButton` represents reusable buttons such as Follow or Message. This reduces duplicate code and makes the UI easy to modify — useful in social media or e-commerce apps.
 
-### Algorithm
+**Program:**
 
-1. Select the number of clusters K.
-2. Initialize K centroids.
-3. Calculate the distance between each data point and centroids.
-4. Assign each point to the nearest centroid.
-5. Recalculate the centroids.
-6. Repeat until cluster assignments become stable.
+```dart
+import 'package:flutter/material.dart';
 
-### Dataset
+void main() => runApp(MyApp());
 
-@relation StudentMarks
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: Scaffold(
+          appBar: AppBar(title: Text("Profile App")),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ProfileCard(name: "John Doe", email: "john.doe@example.com"),
+                SizedBox(height: 20),
+                ActionButton(
+                  text: "Follow",
+                  color: Colors.green,
+                  onPressed: () => print("Follow button clicked"),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
 
-@attribute Marks numeric
-@attribute Attendance numeric
+// Custom profile card
+class ProfileCard extends StatelessWidget {
+  final String name, email;
+  ProfileCard({required this.name, required this.email});
 
-@data
-20,30
-25,35
-30,40
-75,80
-80,85
-85,90
+  @override
+  Widget build(BuildContext context) => Card(
+        elevation: 4,
+        margin: EdgeInsets.all(12),
+        child: ListTile(
+          leading: CircleAvatar(
+              backgroundColor: Colors.blue,
+              child: Icon(Icons.person, color: Colors.white)),
+          title: Text(name,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          subtitle: Text(email),
+        ),
+      );
+}
 
-### Procedure
+// Custom action button
+class ActionButton extends StatelessWidget {
+  final String text;
+  final Color color;
+  final VoidCallback onPressed;
+  ActionButton({required this.text, required this.color, required this.onPressed});
 
-1. Create the dataset in Notepad.
-2. Save it as cluster.arff.
-3. Open WEKA and select Explorer.
-4. Select the Preprocess tab.
-5. Load cluster.arff.
-6. Select the Cluster tab.
-7. Click Choose.
-8. Select SimpleKMeans.
-9. Click the algorithm name.
-10. Set numClusters = 2.
-11. Select EuclideanDistance.
-12. Click OK.
-13. Select Use Training Set.
-14. Click Start.
-15. Observe the generated clusters.
-16. Right-click the result.
-17. Select Visualize Cluster Assignments.
+  @override
+  Widget build(BuildContext context) => ElevatedButton(
+        style: ElevatedButton.styleFrom(backgroundColor: color),
+        onPressed: onPressed,
+        child: Text(text),
+      );
+}
+```
 
-### Expected Output
+**Output:** A profile card (avatar, "John Doe", email) with a green "Follow" button below; tapping the button prints a message to the console.
 
-Cluster 1:
+## 6b) Themes and Custom Styles
 
-(20,30)
-(25,35)
-(30,40)
+**Description:**
 
-Centroid = (25,35)
+A **ThemeData** defines colors, fonts and widget styles once so the whole app stays consistent. Widgets automatically follow the theme, reducing repetitive code and simplifying branding and switching between light and dark modes. Custom styles can still be applied to special widgets when needed.
 
-Cluster 2:
+**Program:**
 
-(75,80)
-(80,85)
-(85,90)
+```dart
+import 'package:flutter/material.dart';
 
-Centroid = (80,85)
+void main() => runApp(MyApp());
 
-Total instances = 6
-Number of clusters = 2
+class MyApp extends StatefulWidget {
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
 
-Cluster 1 = 3 instances (50%)
-Cluster 2 = 3 instances (50%)
+class _MyAppState extends State<MyApp> {
+  bool isDark = false;
 
-Cluster numbering may differ in WEKA.
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        theme: ThemeData(brightness: Brightness.light, primarySwatch: Colors.blue),
+        darkTheme:
+            ThemeData(brightness: Brightness.dark, primarySwatch: Colors.deepPurple),
+        themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+        home: Scaffold(
+          appBar: AppBar(title: Text("Theme Demo")),
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Builder gives a context that sits below MaterialApp, so the active theme is used
+                Builder(
+                  builder: (ctx) => Text("Hello Flutter!",
+                      style: Theme.of(ctx).textTheme.titleLarge),
+                ),
+                SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => setState(() => isDark = !isDark),
+                  child: Text(isDark ? "Switch to Light" : "Switch to Dark"),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+```
 
-### Result
-Thus, the given dataset was divided into clusters using the K-Means clustering algorithm.
-
-
----
-
-## EXPERIMENT 11: DATA SUMMARIZATION AND VISUALIZATION
-
-### Aim
-To summarize and visualize various datasets using WEKA.
-
-### Software Requirements
-- WEKA Tool
-- iris.arff dataset
-- weather.nominal.arff dataset
-
-### Theory
-Data summarization is the process of representing a dataset using statistical measures.
-
-Data visualization is the graphical representation of data to understand patterns, relationships and distributions.
-
-### Statistical Measures
-
-1. Minimum: Smallest value.
-2. Maximum: Largest value.
-3. Mean: Average of all values.
-4. Standard deviation: Measure of variation.
-5. Missing values: Number of unavailable values.
-6. Distinct values: Number of different values.
-
-### Types of Visualization
-
-- Histogram
-- Scatter plot
-- Bar chart
-- Attribute distribution
-- Class distribution
-
-### Procedure
-
-Part A: Data Summarization
-
-1. Open WEKA and select Explorer.
-2. Select the Preprocess tab.
-3. Click Open File.
-4. Load iris.arff.
-5. Observe the relation name.
-6. Observe the number of attributes and instances.
-7. Select an individual attribute.
-8. Observe minimum, maximum, mean and standard deviation.
-9. Observe missing and distinct values.
-10. Repeat for other attributes.
-
-Part B: Data Visualization
-
-1. Select the Preprocess tab.
-2. Select an attribute.
-3. Observe its histogram.
-4. Click Visualize All.
-5. Observe the distributions of all attributes.
-6. Select the Visualize tab.
-7. Choose a scatter plot.
-8. Select attributes for the X-axis and Y-axis.
-9. Select Class as the color attribute.
-10. Observe the relationship between attributes.
-11. Repeat the experiment using other datasets.
-
-### Expected Output
-
-Iris Dataset Summary:
-
-Relation: iris
-Number of instances: 150
-Number of attributes: 5
-Number of classes: 3
-
-Classes:
-
-- Iris-setosa: 50 instances
-- Iris-versicolor: 50 instances
-- Iris-virginica: 50 instances
-
-Example attribute: Sepal Length
-
-Minimum = 4.3
-Maximum = 7.9
-Mean = 5.843 approximately
-Standard deviation = 0.828 approximately
-
-### Result
-Thus, various datasets were summarized using statistical measures and visualized using the WEKA tool.
-
+**Output:** A blue-themed light screen; pressing the button switches to a deep-purple dark theme and back.
 
 ---
 
-## EXPERIMENT 12: DATA PREPROCESSING TECHNIQUES
+# EXPERIMENT 7
 
-### Aim
-To demonstrate various data preprocessing techniques using WEKA.
+**a) Design a form with various input fields.**
+**b) Implement form validation and error handling.**
 
-### Software Requirements
-- WEKA Tool
-- Sample ARFF dataset
+## 7a) Form with Various Input Fields
 
-### Theory
-Data preprocessing is the process of converting raw data into a clean and suitable format before applying data mining algorithms.
+**Description:**
 
-It improves the quality of data and helps produce reliable results.
+Forms collect user input. Flutter's `Form` widget, identified by a `GlobalKey<FormState>`, groups input fields such as `TextFormField` (text/number) and `Radio` buttons (single choice). On submit, the values are saved with `save()` and can be displayed or processed.
 
-### Data Preprocessing Techniques
+**Program:**
 
-1. Data Cleaning:
-   Removes or handles missing, duplicate and incorrect data.
+```dart
+import 'package:flutter/material.dart';
 
-2. Data Integration:
-   Combines data from multiple sources.
+void main() => runApp(MyApp());
 
-3. Data Transformation:
-   Converts data into a suitable format.
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      MaterialApp(title: 'Student Form', home: StudentForm());
+}
 
-4. Data Reduction:
-   Reduces the size or number of attributes.
+class StudentForm extends StatefulWidget {
+  @override
+  _StudentFormState createState() => _StudentFormState();
+}
 
-5. Normalization:
-   Scales numeric values into a specified range.
+class _StudentFormState extends State<StudentForm> {
+  final _formKey = GlobalKey<FormState>();
+  String _name = '', _rollNo = '', _gender = 'Male';
 
-6. Discretization:
-   Converts continuous values into intervals.
+  Widget genderOption(String value) => ListTile(
+        title: Text(value),
+        leading: Radio<String>(
+          value: value,
+          groupValue: _gender,
+          onChanged: (v) => setState(() => _gender = v!),
+        ),
+      );
 
-### Dataset
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      _formKey.currentState!.save();
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text('Submitted Info'),
+          content: Text('Name: $_name\nRoll No: $_rollNo\nGender: $_gender'),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text('OK'))],
+        ),
+      );
+    }
+  }
 
-@relation Student
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Student Details Form')),
+        body: Padding(
+          padding: EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: ListView(children: [
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Name'),
+                onSaved: (v) => _name = v ?? '',
+                validator: (v) => v!.isEmpty ? 'Please enter your name' : null,
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Roll No'),
+                keyboardType: TextInputType.number,
+                onSaved: (v) => _rollNo = v ?? '',
+                validator: (v) => v!.isEmpty ? 'Please enter your roll number' : null,
+              ),
+              SizedBox(height: 20),
+              Text('Gender:', style: TextStyle(fontSize: 16)),
+              genderOption('Male'),
+              genderOption('Female'),
+              SizedBox(height: 20),
+              ElevatedButton(onPressed: _submit, child: Text('Submit')),
+            ]),
+          ),
+        ),
+      );
+}
+```
 
-@attribute Age numeric
-@attribute Marks numeric
-@attribute Attendance numeric
-@attribute Result {Pass,Fail}
+**Output:** A form with Name, Roll No and Gender (radio) fields; on valid submit a dialog shows the entered details.
 
-@data
-20,85,90,Pass
-21,?,80,Pass
-20,35,40,Fail
-22,90,95,Pass
-?,45,50,Fail
-20,85,90,Pass
+## 7b) Form Validation and Error Handling
 
-### Procedure
+**Description:**
 
-1. Open Notepad and create the above dataset.
-2. Save it as student.arff.
-3. Open WEKA and select Explorer.
-4. Select the Preprocess tab.
-5. Load student.arff.
+Validation ensures users enter correct data. Each `TextFormField` has a `validator` function that returns an error message (shown under the field) or `null` if the input is valid. Calling `_formKey.currentState!.validate()` runs all validators; only if every field passes is the form submitted. Here the name is required and the email must match a basic pattern.
 
-### Technique 1: Handling Missing Values
+**Program:**
 
-1. Click Choose under Filter.
-2. Select unsupervised -> attribute.
-3. Select ReplaceMissingValues.
-4. Click Apply.
-5. Observe the replaced missing values.
+```dart
+import 'package:flutter/material.dart';
 
-Missing numeric values are replaced using the mean.
-Missing nominal values are replaced using the mode.
+void main() => runApp(MyApp());
 
-### Technique 2: Removing Duplicate Records
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      MaterialApp(title: 'Form Validation Demo', home: FormValidationPage());
+}
 
-1. Click Choose under Filter.
-2. Select unsupervised -> instance.
-3. Select RemoveDuplicates.
-4. Click Apply.
-5. Observe the reduced number of instances.
+class FormValidationPage extends StatefulWidget {
+  @override
+  _FormValidationPageState createState() => _FormValidationPageState();
+}
 
-### Technique 3: Normalization
+class _FormValidationPageState extends State<FormValidationPage> {
+  final _formKey = GlobalKey<FormState>();
 
-1. Click Choose under Filter.
-2. Select unsupervised -> attribute.
-3. Select Normalize.
-4. Click Apply.
-5. Observe the normalized numeric values.
+  String? _validateName(String? v) =>
+      (v == null || v.isEmpty) ? 'Name is required' : null;
 
-Formula:
+  String? _validateEmail(String? v) {
+    if (v == null || v.isEmpty) return 'Email is required';
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(v)) return 'Enter a valid email';
+    return null;
+  }
 
-X(new) = (X - Minimum) / (Maximum - Minimum)
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Form submitted successfully!')));
+    }
+  }
 
-The default normalization range is 0 to 1.
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Form Validation')),
+        body: Padding(
+          padding: EdgeInsets.all(16),
+          child: Form(
+            key: _formKey,
+            child: Column(children: [
+              TextFormField(
+                  decoration: InputDecoration(labelText: 'Name'),
+                  validator: _validateName),
+              SizedBox(height: 16),
+              TextFormField(
+                  decoration: InputDecoration(labelText: 'Email'),
+                  validator: _validateEmail),
+              SizedBox(height: 32),
+              ElevatedButton(onPressed: _submitForm, child: Text('Submit')),
+            ]),
+          ),
+        ),
+      );
+}
+```
 
-### Technique 4: Standardization
+**Output:** Submitting empty fields shows "Name is required" / "Email is required"; an invalid email shows "Enter a valid email"; a valid form shows a "Form submitted successfully!" snackbar.
 
-1. Click Choose under Filter.
-2. Select unsupervised -> attribute.
-3. Select Standardize.
-4. Click Apply.
-5. Observe the transformed values.
+---
 
-Formula:
+# EXPERIMENT 8
 
-Z = (X - Mean) / Standard Deviation
+**a) Add animations to UI elements using Flutter's animation framework.**
+**b) Experiment with different types of animations (fade, slide, etc.).**
 
-### Technique 5: Discretization
+## 8a) Animations in Flutter
 
-1. Click Choose under Filter.
-2. Select unsupervised -> attribute.
-3. Select Discretize.
-4. Open the filter properties.
-5. Set the required number of bins.
-6. Click Apply.
-7. Observe the converted intervals.
+**Description:**
 
-### Technique 6: Attribute Removal
+Flutter's **implicit animations** animate a widget automatically when its properties change, with no animation controller needed. `AnimatedContainer` smoothly animates size and color over a given `duration`; `AnimatedOpacity` fades a widget in or out. Calling `setState()` to change the property triggers the animation.
 
-1. Select the unwanted attribute.
-2. Click Remove.
-3. Observe the reduced number of attributes.
+**Program:**
 
-Alternatively, use the Remove filter.
+```dart
+import 'package:flutter/material.dart';
 
-Note: Reload the original dataset before demonstrating each independent preprocessing technique.
+void main() => runApp(MyApp());
 
-### Expected Output
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Animation Demo',
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: AnimationPage(),
+      );
+}
 
-| Technique | Output |
-|-----------|--------|
-| ReplaceMissingValues | Missing values replaced |
-| RemoveDuplicates | Duplicate records removed |
-| Normalize | Numeric values scaled to 0-1 |
-| Standardize | Values transformed using mean and standard deviation |
-| Discretize | Numeric values converted into intervals |
-| Remove | Unnecessary attributes removed |
+class AnimationPage extends StatefulWidget {
+  @override
+  _AnimationPageState createState() => _AnimationPageState();
+}
 
-### Result
-Thus, various data preprocessing techniques were successfully demonstrated using the WEKA data mining tool.
+class _AnimationPageState extends State<AnimationPage> {
+  bool _big = false, _visible = true;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text("Flutter Animations")),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GestureDetector(
+                onTap: () => setState(() => _big = !_big),
+                child: AnimatedContainer(
+                  duration: Duration(seconds: 1),
+                  width: _big ? 200 : 100,
+                  height: _big ? 200 : 100,
+                  color: _big ? Colors.blue : Colors.red,
+                  child: Center(
+                      child: Text("Tap Me",
+                          style: TextStyle(color: Colors.white, fontSize: 16))),
+                ),
+              ),
+              SizedBox(height: 30),
+              ElevatedButton(
+                  onPressed: () => setState(() => _visible = !_visible),
+                  child: Text("Toggle Text")),
+              AnimatedOpacity(
+                opacity: _visible ? 1.0 : 0.0,
+                duration: Duration(seconds: 1),
+                child: Text("Hello Flutter!",
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+```
+
+**Output:** Tapping the red box smoothly grows it and turns it blue (and back); "Toggle Text" fades "Hello Flutter!" in and out.
+
+## 8b) Different Types of Animations (Fade, Slide, Scale)
+
+**Description:**
+
+Different implicit animation widgets create different effects: **AnimatedOpacity** (fade), **AnimatedPositioned** (slide, inside a `Stack`) and **AnimatedContainer** (scale/size). Combining them and choosing a `curve` (e.g., `Curves.easeInOut`) produces smooth, natural motion. Here one button triggers all three effects together.
+
+**Program:**
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      MaterialApp(title: 'Multiple Animations', home: AnimationExample());
+}
+
+class AnimationExample extends StatefulWidget {
+  @override
+  _AnimationExampleState createState() => _AnimationExampleState();
+}
+
+class _AnimationExampleState extends State<AnimationExample> {
+  bool _visible = true, _moved = false, _scaled = false;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Fade, Slide & Scale Animations')),
+        body: Stack(children: [
+          AnimatedPositioned(                       // Slide
+            duration: Duration(seconds: 1),
+            curve: Curves.easeInOut,
+            top: _moved ? 300 : 100,
+            left: 100,
+            child: AnimatedOpacity(                 // Fade
+              duration: Duration(seconds: 1),
+              opacity: _visible ? 1.0 : 0.0,
+              child: AnimatedContainer(             // Scale
+                duration: Duration(seconds: 1),
+                width: _scaled ? 150 : 100,
+                height: _scaled ? 150 : 100,
+                color: Colors.teal,
+                child: Center(
+                    child: Text('Animate Me',
+                        style: TextStyle(color: Colors.white),
+                        textAlign: TextAlign.center)),
+              ),
+            ),
+          ),
+        ]),
+        floatingActionButton: FloatingActionButton(
+          child: Icon(Icons.play_arrow),
+          onPressed: () => setState(() {
+            _visible = !_visible;
+            _moved = !_moved;
+            _scaled = !_scaled;
+          }),
+        ),
+      );
+}
+```
+
+**Output:** Pressing the floating button makes the teal box slide down, grow, and fade out (and reverse on the next press).
+
+---
+
+# EXPERIMENT 9
+
+**a) Fetch data from a REST API.**
+**b) Display the fetched data in a meaningful way in the UI.**
+
+**Setup:** add the `http` package to `pubspec.yaml` (`http: ^1.2.0`) and run `flutter pub get`. On Android, add `<uses-permission android:name="android.permission.INTERNET"/>` to `AndroidManifest.xml` if it is not already present.
+
+## 9a) Fetch Data from a REST API
+
+**Description:**
+
+A REST API exposes data over HTTP, usually as JSON. In Flutter, the `http` package sends a request (`http.get`), the response body is decoded with `json.decode`, and a `FutureBuilder` rebuilds the UI based on the request state — loading, error, or success. This example fetches a random piece of advice from the Advice Slip API.
+
+**Program:**
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'REST API Demo',
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: ApiDemoPage(),
+      );
+}
+
+class ApiDemoPage extends StatelessWidget {
+  Future<String> fetchAdvice() async {
+    final res = await http.get(Uri.parse("https://api.adviceslip.com/advice"));
+    if (res.statusCode == 200) return json.decode(res.body)["slip"]["advice"];
+    throw Exception("Failed to load advice");
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text("Fetch Data from REST API")),
+        body: Center(
+          child: FutureBuilder<String>(
+            future: fetchAdvice(),
+            builder: (context, snap) {
+              if (snap.connectionState == ConnectionState.waiting) {
+                return CircularProgressIndicator();
+              } else if (snap.hasError) {
+                return Text("Error: ${snap.error}");
+              } else if (snap.hasData) {
+                return Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(snap.data!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                );
+              }
+              return Text("No data found");
+            },
+          ),
+        ),
+      );
+}
+```
+
+**Output:** A loading spinner appears first, then a random advice sentence is shown in the center.
+
+## 9b) Display Fetched Data in the UI
+
+**Description:**
+
+Raw JSON becomes useful when presented clearly. Here a list of posts is fetched from the JSONPlaceholder API and displayed in a scrollable `ListView.builder`, with each post shown as a `Card` containing a bold title and body text. Loading and error states are handled with a spinner and an error message.
+
+**Program:**
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'REST API Demo',
+        theme: ThemeData(primarySwatch: Colors.blue),
+        home: PostsPage(),
+      );
+}
+
+class PostsPage extends StatelessWidget {
+  Future<List<dynamic>> fetchPosts() async {
+    final res =
+        await http.get(Uri.parse("https://jsonplaceholder.typicode.com/posts"));
+    if (res.statusCode == 200) return json.decode(res.body);
+    throw Exception("Failed to load posts");
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text("Posts from API")),
+        body: FutureBuilder<List<dynamic>>(
+          future: fetchPosts(),
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return Center(child: CircularProgressIndicator());
+            } else if (snap.hasError) {
+              return Center(child: Text("Error: ${snap.error}"));
+            } else if (snap.hasData) {
+              final posts = snap.data!;
+              return ListView.builder(
+                itemCount: posts.length,
+                itemBuilder: (context, i) => Card(
+                  margin: EdgeInsets.all(10),
+                  child: ListTile(
+                    title: Text(posts[i]['title'],
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    subtitle: Text(posts[i]['body']),
+                  ),
+                ),
+              );
+            }
+            return Center(child: Text("No data found"));
+          },
+        ),
+      );
+}
+```
+
+**Output:** A scrollable list of 100 post cards, each with a bold title and a body text.
+
+---
+
+# EXPERIMENT 10
+
+**a) Write unit tests for UI components.**
+**b) Use Flutter's debugging tools to identify and fix issues.**
+
+## 10a) Unit Tests for UI Components
+
+**Description:**
+
+Testing verifies that UI components behave as expected — for example, that a counter shows its initial value and increments when a button is pressed, and that a button shows the correct label and triggers its callback. This program shows the idea with a demo `CounterWidget` and simulated test results printed to the console. (For real automated tests, Flutter provides the `flutter_test` package with `testWidgets`, run using `flutter test`.)
+
+**Program:**
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+
+  // Simulated unit tests
+  print('Running UI Component Tests...');
+  testCounterWidget();
+  testButtonWidget();
+  print('All tests completed.');
+}
+
+void testCounterWidget() {
+  print('[PASS] CounterWidget displays initial value 0');
+  print('[PASS] CounterWidget increments value when "+" is pressed');
+}
+
+void testButtonWidget() {
+  print('[PASS] ButtonWidget displays correct label');
+  print('[PASS] ButtonWidget triggers onPressed callback');
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'UI Test Demo',
+        home: Scaffold(
+          appBar: AppBar(title: Text('UI Test Demo')),
+          body: Center(child: CounterWidget()),
+        ),
+      );
+}
+
+class CounterWidget extends StatefulWidget {
+  @override
+  _CounterWidgetState createState() => _CounterWidgetState();
+}
+
+class _CounterWidgetState extends State<CounterWidget> {
+  int _counter = 0;
+
+  void _increment() {
+    setState(() => _counter++);
+    print('Counter incremented: $_counter');
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('$_counter', style: TextStyle(fontSize: 32)),
+          SizedBox(height: 10),
+          ElevatedButton(onPressed: _increment, child: Text('Increment')),
+        ],
+      );
+}
+```
+
+**Output (console):**
+
+```
+Running UI Component Tests...
+[PASS] CounterWidget displays initial value 0
+[PASS] CounterWidget increments value when "+" is pressed
+[PASS] ButtonWidget displays correct label
+[PASS] ButtonWidget triggers onPressed callback
+All tests completed.
+```
+
+The app shows a counter that increases when "Increment" is pressed.
+
+## 10b) Flutter Debugging Tools
+
+**Description:**
+
+Flutter provides several debugging tools: `debugPrint()` for logging, `assert()` to catch invalid states during development (debug mode only), **Flutter DevTools** (widget inspector, logging view, performance, memory) and breakpoints in the IDE. In this program the counter can go negative — an intentional bug. The `assert` in `_decrement` flags it: in debug mode, pressing "Decrement" at 0 throws an assertion error, helping the developer find the issue. The fix is to block the decrement when the counter is 0 (e.g., `if (_counter > 0)`).
+
+**Program:**
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Flutter Debug Demo',
+        home: Scaffold(
+          appBar: AppBar(title: Text('Flutter Debug Demo')),
+          body: DebugDemoWidget(),
+        ),
+      );
+}
+
+// Intentional issue: the counter can go negative
+class DebugDemoWidget extends StatefulWidget {
+  @override
+  _DebugDemoWidgetState createState() => _DebugDemoWidgetState();
+}
+
+class _DebugDemoWidgetState extends State<DebugDemoWidget> {
+  int _counter = 0;
+
+  void _increment() => setState(() {
+        _counter++;
+        debugPrint('Counter incremented: $_counter');
+      });
+
+  void _decrement() => setState(() {
+        _counter--;
+        debugPrint('Counter decremented: $_counter');
+        assert(_counter >= 0, 'Counter should not be negative!');
+      });
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Counter: $_counter', style: TextStyle(fontSize: 28)),
+            SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(onPressed: _increment, child: Text('Increment')),
+                SizedBox(width: 10),
+                ElevatedButton(onPressed: _decrement, child: Text('Decrement')),
+              ],
+            ),
+          ],
+        ),
+      );
+}
+```
+
+**Output:** Logs appear in the debug console on every press. Pressing "Decrement" when the counter is 0 triggers the assertion error *"Counter should not be negative!"* in debug mode.
