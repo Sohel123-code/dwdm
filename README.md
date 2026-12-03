@@ -1,1087 +1,1033 @@
-# User Interface Design Using Flutter Lab
+# Full Stack Development Lab – Record
 
-## List of Experiments
+## Setup (One-time)
 
-1. a) Install Flutter and Dart SDK.
-   b) Write a simple Dart program to understand the language basics.
-2. a) Explore various Flutter widgets (Text, Image, Container, etc.).
-   b) Implement different layout structures using Row, Column, and Stack widgets.
-3. a) Design a responsive UI that adapts to different screen sizes.
-   b) Implement media queries and breakpoints for responsiveness.
-4. a) Set up navigation between different screens using Navigator.
-   b) Implement navigation with named routes.
-5. a) Learn about stateful and stateless widgets.
-   b) Implement state management using setState and Provider.
-6. a) Create custom widgets for specific UI elements.
-   b) Apply styling using themes and custom styles.
-7. a) Design a form with various input fields.
-   b) Implement form validation and error handling.
-8. a) Add animations to UI elements using Flutter's animation framework.
-   b) Experiment with different types of animations (fade, slide, etc.).
-9. a) Fetch data from a REST API.
-   b) Display the fetched data in a meaningful way in the UI.
-10. a) Write unit tests for UI components.
-    b) Use Flutter's debugging tools to identify and fix issues.
+**Express (Exp 1–4)**
+```bash
+mkdir lab && cd lab
+npm init -y
+npm install express ejs express-session cookie-parser mongoose
+```
+
+**React (Exp 5–9)**
+```bash
+npm create vite@latest myapp -- --template react
+cd myapp
+npm install
+npm install react-router-dom
+```
+
+**MongoDB (Exp 4 & 10):** MongoDB server must be running. Shell: `mongosh`
 
 ---
 
-# EXPERIMENT 1
+# Experiment 1a
 
-## 1a) Install Flutter and Dart SDK
+## Aim
+To write a program in ExpressJS to define a route, handle routes, use route parameters, query parameters and URL building.
 
-**What is Flutter?** Flutter is an open-source UI toolkit from Google for building natively compiled apps for mobile (Android & iOS), web and desktop (Windows, macOS, Linux) from a **single codebase**. It uses a rich set of widgets and compiles to native code for high performance.
+## Description
+Express handles requests using routes. A route has an HTTP method, a path and a handler function. Route parameters (`/user/:id`) are read using `req.params`, query parameters (`?name=Ravi`) are read using `req.query`. A URL can be built using `URLSearchParams`.
 
-**What is Dart?** Dart is Google's object-oriented, strongly typed language used to write Flutter apps. It supports JIT and AOT compilation and can compile to native code or JavaScript.
+## Program (app.js)
+```js
+const express = require('express');
+const app = express();
 
-**Uses:**
-- Flutter: cross-platform apps, customizable UIs, hot reload, one codebase for all platforms.
-- Dart: Flutter apps, server-side code, command-line tools, web apps.
+app.get('/', (req, res) => res.send('Home Page'));
 
-### Installation Steps (Windows)
+app.get('/user/:id', (req, res) => res.send(`User ID: ${req.params.id}`));
 
-> Flutter bundles the Dart SDK, so Dart need not be installed separately.
+app.get('/search', (req, res) => {
+  res.send(`Name: ${req.query.name}, Age: ${req.query.age}`);
+});
 
-1. **Requirements:** Windows 10/11 (64-bit), 1.64 GB disk space, Git, PowerShell, Chrome.
-2. **Download** the stable SDK `.zip` from <https://flutter.dev/docs/get-started/install>.
-3. **Extract** to a permanent folder, e.g. `C:\src\flutter` (not `C:\Program Files\`).
-4. **Set PATH:** System Properties → Environment Variables → Path → Edit → add `C:\src\flutter\bin`.
-5. **Verify:** run `flutter doctor` in Command Prompt/PowerShell.
-6. **Install tools:** Android Studio (Android SDK + emulator), optionally VS Code, and Chrome.
-7. **IDE plugin:** install the **Flutter** plugin/extension in VS Code or Android Studio (Dart installs with it).
-8. **(Optional) Emulator:** Android Studio → AVD Manager → create and start a virtual device.
-9. **Run the first app:**
-   ```bash
-   flutter create my_app
-   cd my_app
-   flutter run
-   ```
+app.get('/build', (req, res) => {
+  const url = '/search?' + new URLSearchParams({ name: 'Ravi', age: 20 });
+  res.send(`Built URL: <a href="${url}">${url}</a>`);
+});
 
-**Test:** run `flutter doctor`; all sections should show a green check mark.
+app.post('/data', (req, res) => res.send('POST request'));
+app.put('/data', (req, res) => res.send('PUT request'));
+app.delete('/data', (req, res) => res.send('DELETE request'));
 
-## 1b) Simple Dart Program
-
-```dart
-void main() {
-  String name = 'John';
-  int age = 20;
-  print('Name: $name, Age: $age');
-
-  if (age >= 18) {
-    print('$name is an adult.');
-  } else {
-    print('$name is a minor.');
-  }
-
-  for (int i = 1; i <= 3; i++) {
-    print('Count: $i');
-  }
-
-  greet(name);
-}
-
-void greet(String name) => print('Hello, $name!');
+app.listen(3000, () => console.log('Server running on http://localhost:3000'));
 ```
 
-**Explanation:** `main()` is the entry point; `String`/`int` are typed variables; `print()` shows output; `if-else` makes decisions; `for` repeats code; `greet()` is a reusable function.
+## Run
+```bash
+node app.js
+```
 
-**Output:**
+## Output
 ```
-Name: John, Age: 20
-John is an adult.
-Count: 1
-Count: 2
-Count: 3
-Hello, John!
+Terminal:  Server running on http://localhost:3000
+
+/                         ->  Home Page
+/user/10                  ->  User ID: 10
+/search?name=Ravi&age=20  ->  Name: Ravi, Age: 20
+/build                    ->  Built URL: /search?name=Ravi&age=20
 ```
+
+## Result
+Thus the ExpressJS program for routing, route parameters, query parameters and URL building was executed successfully.
 
 ---
 
-# EXPERIMENT 2
+# Experiment 1b
 
-## 2a) Explore Various Flutter Widgets
+## Aim
+To write a program in ExpressJS to show the working of middleware.
 
-**Description:** Widgets are the building blocks of a Flutter UI. **Text** shows styled text, **Image** shows pictures from assets or the network, and **Container** is a box with padding, margin, color and size. Combining widgets builds complete screens.
+## Description
+Middleware are functions that run between the request and the response. They receive `req`, `res` and `next`. Calling `next()` passes control to the next middleware. Types used here: application-level, route-level and error-handling middleware.
 
-```dart
-import 'package:flutter/material.dart';
+## Program (app.js)
+```js
+const express = require('express');
+const app = express();
 
-void main() => runApp(MaterialApp(home: WidgetsDemo()));
+// Application-level middleware
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.url}`);
+  next();
+});
 
-class WidgetsDemo extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Flutter Widgets Demo')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Welcome to Flutter!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.deepPurple)),
-            SizedBox(height: 20),
-            Image.network(
-                'https://upload.wikimedia.org/wikipedia/commons/1/17/Google-flutter-logo.png',
-                width: 200),
-            SizedBox(height: 20),
-            Container(
-              padding: EdgeInsets.all(16),
-              color: Colors.amber[200],
-              child: Text('This is a Container'),
-            ),
-            SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.favorite, color: Colors.red),
-                Icon(Icons.star, color: Colors.orange),
-                Icon(Icons.thumb_up, color: Colors.blue),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// Route-level middleware
+const checkAge = (req, res, next) => {
+  if (req.query.age >= 18) next();
+  else res.send('Access denied: age must be 18+');
+};
+
+app.get('/', (req, res) => res.send('Home'));
+app.get('/adult', checkAge, (req, res) => res.send('Welcome, adult!'));
+
+// Error-handling middleware
+app.use((err, req, res, next) => res.status(500).send('Something went wrong'));
+
+app.listen(3000, () => console.log('Server started on port 3000'));
 ```
 
-**Output:** A purple heading, the Flutter logo, an amber container with text, and a row of three icons.
-
-## 2b) Row, Column and Stack Layouts
-
-**Description:** **Row** places children horizontally, **Column** vertically, and **Stack** layers children on top of each other (useful for badges and overlays).
-
-```dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(MaterialApp(home: LayoutDemo()));
-
-class LayoutDemo extends StatelessWidget {
-  Widget box(String text, Color color) => Container(
-        margin: EdgeInsets.all(4),
-        padding: EdgeInsets.all(16),
-        color: color,
-        child: Text(text, style: TextStyle(color: Colors.white)),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Row, Column & Stack')),
-      body: ListView(
-        padding: EdgeInsets.all(16),
-        children: [
-          Text('Column', style: TextStyle(fontSize: 18)),
-          Column(children: [box('Box 1', Colors.red), box('Box 2', Colors.green)]),
-          SizedBox(height: 20),
-          Text('Row', style: TextStyle(fontSize: 18)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [box('A', Colors.purple), box('B', Colors.teal), box('C', Colors.indigo)],
-          ),
-          SizedBox(height: 20),
-          Text('Stack', style: TextStyle(fontSize: 18)),
-          Container(
-            height: 200,
-            color: Colors.grey[300],
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(width: 180, height: 180, color: Colors.yellow),
-                Container(width: 120, height: 120, color: Colors.blue),
-                Container(width: 60, height: 60, color: Colors.red),
-                Text('Stacked!', style: TextStyle(color: Colors.white)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+## Run
+```bash
+node app.js
 ```
 
-**Output:** Boxes stacked vertically (Column), side by side (Row), and overlapping squares with text on top (Stack).
+## Output
+```
+Terminal:
+Server started on port 3000
+GET /adult?age=20
+GET /adult?age=10
+
+/adult?age=20  ->  Welcome, adult!
+/adult?age=10  ->  Access denied: age must be 18+
+```
+
+## Result
+Thus the program demonstrating application-level, route-level and error-handling middleware was executed successfully.
 
 ---
 
-# EXPERIMENT 3
+# Experiment 2a
 
-## 3a) Responsive UI
+## Aim
+To write a program in ExpressJS using a templating engine.
 
-**Description:** A responsive UI adapts to phones, tablets and desktops. **LayoutBuilder** gives the available width, and the layout changes (more boxes, row instead of column) as the width crosses breakpoints.
+## Description
+A templating engine lets us create HTML pages with dynamic data. EJS (Embedded JavaScript) is used here. `<%= %>` prints a value and `<% %>` runs JavaScript code. `res.render()` sends data to the template.
 
-```dart
-import 'package:flutter/material.dart';
+## Program
+**Structure:** `app.js` and `views/index.ejs`
 
-void main() => runApp(MaterialApp(home: ResponsiveDemo()));
+**app.js**
+```js
+const express = require('express');
+const app = express();
+app.set('view engine', 'ejs');
 
-class ResponsiveDemo extends StatelessWidget {
-  Widget layout(String title, int count, double size, bool vertical) {
-    final boxes = List.generate(
-      count,
-      (i) => Container(
-        width: size,
-        height: size,
-        margin: EdgeInsets.all(8),
-        color: Colors.primaries[i * 3],
-        alignment: Alignment.center,
-        child: Text('Box ${i + 1}', style: TextStyle(color: Colors.white)),
-      ),
-    );
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        vertical ? Column(children: boxes) : Row(mainAxisAlignment: MainAxisAlignment.center, children: boxes),
-      ],
-    );
-  }
+app.get('/', (req, res) => {
+  res.render('index', { name: 'Ravi', subjects: ['HTML', 'Node', 'React'] });
+});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Responsive UI')),
-      body: LayoutBuilder(builder: (context, c) {
-        if (c.maxWidth < 600) return layout('Mobile Layout', 2, 150, true);
-        if (c.maxWidth < 900) return layout('Tablet Layout', 2, 200, false);
-        return layout('Desktop Layout', 3, 250, false);
-      }),
-    );
-  }
-}
+app.listen(3000, () => console.log('http://localhost:3000'));
 ```
 
-**Output:** Width < 600: two boxes stacked; 600–899: two boxes in a row; ≥ 900: three larger boxes in a row.
+**views/index.ejs**
+```html
+<h1>Hello, <%= name %>!</h1>
+<ul>
+  <% subjects.forEach(s => { %>
+    <li><%= s %></li>
+  <% }) %>
+</ul>
+```
 
-## 3b) MediaQuery and Breakpoints
+## Run
+```bash
+node app.js
+```
 
-**Description:** **MediaQuery** returns the screen size, orientation and pixel density. **Breakpoints** (here 600 and 900) are width limits at which the UI changes.
+## Output
+```
+Hello, Ravi!
+ • HTML
+ • Node
+ • React
+```
 
-```dart
-import 'package:flutter/material.dart';
+## Result
+Thus the ExpressJS program using the EJS templating engine was executed successfully.
 
-void main() => runApp(MaterialApp(home: MediaQueryDemo()));
+---
 
-class MediaQueryDemo extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    double width = MediaQuery.of(context).size.width;
-    String label = 'Desktop';
-    Color color = Colors.orange;
-    double size = 450;
+# Experiment 2b
 
-    if (width < 600) {
-      label = 'Mobile';
-      color = Colors.blue;
-      size = 150;
-    } else if (width < 900) {
-      label = 'Tablet';
-      color = Colors.green;
-      size = 300;
+## Aim
+To write a program in ExpressJS to work with form data.
+
+## Description
+Form data submitted using POST is read in Express using the built-in middleware `express.urlencoded()`. The values are available in `req.body`.
+
+## Program (app.js)
+```js
+const express = require('express');
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+app.get('/', (req, res) => {
+  res.send(`
+    <form method="POST" action="/submit">
+      Name: <input name="name"><br>
+      Email: <input name="email"><br>
+      <button>Submit</button>
+    </form>`);
+});
+
+app.post('/submit', (req, res) => {
+  res.send(`Received -> Name: ${req.body.name}, Email: ${req.body.email}`);
+});
+
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+## Run
+```bash
+node app.js
+```
+
+## Output
+```
+Form page:  Name: [ Ravi ]  Email: [ ravi@gmail.com ]  [Submit]
+
+After submit:
+Received -> Name: Ravi, Email: ravi@gmail.com
+```
+
+## Result
+Thus the ExpressJS program to receive and display form data was executed successfully.
+
+---
+
+# Experiment 3a
+
+## Aim
+To write a program in ExpressJS for session management using cookies and sessions.
+
+## Description
+A cookie is small data stored in the browser (`cookie-parser`). A session stores user data on the server and identifies the user using a session ID cookie (`express-session`). Here a cookie is set/read and a session is used to count page visits.
+
+## Program (app.js)
+```js
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const session = require('express-session');
+const app = express();
+
+app.use(cookieParser());
+app.use(session({ secret: 'mySecret', resave: false, saveUninitialized: true }));
+
+app.get('/setcookie', (req, res) => {
+  res.cookie('user', 'Ravi', { maxAge: 60000 });
+  res.send('Cookie set');
+});
+app.get('/getcookie', (req, res) => res.send(`Cookie value: ${req.cookies.user}`));
+
+app.get('/visit', (req, res) => {
+  req.session.count = (req.session.count || 0) + 1;
+  res.send(`You visited this page ${req.session.count} times`);
+});
+
+app.get('/destroy', (req, res) => {
+  req.session.destroy();
+  res.send('Session destroyed');
+});
+
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+## Run
+```bash
+node app.js
+```
+
+## Output
+```
+/setcookie  ->  Cookie set
+/getcookie  ->  Cookie value: Ravi
+/visit      ->  You visited this page 1 times
+/visit      ->  You visited this page 2 times   (after refresh)
+/destroy    ->  Session destroyed
+```
+
+## Result
+Thus the program for session management using cookies and sessions was executed successfully.
+
+---
+
+# Experiment 3b
+
+## Aim
+To write a program in ExpressJS for user authentication.
+
+## Description
+Authentication verifies a user's identity. The user submits a username and password. If they match, a session flag `loggedIn` is stored. Protected routes check this flag and redirect to the login page if the user is not logged in.
+
+## Program (app.js)
+```js
+const express = require('express');
+const session = require('express-session');
+const app = express();
+
+app.use(express.urlencoded({ extended: true }));
+app.use(session({ secret: 'authSecret', resave: false, saveUninitialized: false }));
+
+const user = { username: 'admin', password: '1234' };
+
+app.get('/login', (req, res) => {
+  res.send(`
+    <form method="POST" action="/login">
+      Username: <input name="username"><br>
+      Password: <input type="password" name="password"><br>
+      <button>Login</button>
+    </form>`);
+});
+
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  if (username === user.username && password === user.password) {
+    req.session.loggedIn = true;
+    res.redirect('/dashboard');
+  } else res.send('Invalid credentials. <a href="/login">Try again</a>');
+});
+
+app.get('/dashboard', (req, res) => {
+  if (!req.session.loggedIn) return res.redirect('/login');
+  res.send('Welcome to Dashboard! <a href="/logout">Logout</a>');
+});
+
+app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/login')));
+
+app.listen(3000, () => console.log('http://localhost:3000/login'));
+```
+
+## Run
+```bash
+node app.js
+```
+
+## Output
+```
+Valid login (admin / 1234)  ->  Welcome to Dashboard! Logout
+Wrong password              ->  Invalid credentials. Try again
+/dashboard without login    ->  Redirects to /login
+```
+
+## Result
+Thus the ExpressJS program for user authentication using sessions was executed successfully.
+
+---
+
+# Experiment 4a
+
+## Aim
+To write a program to connect a MongoDB database using Mongoose and perform CRUD operations.
+
+## Description
+Mongoose is an ODM library for MongoDB and Node.js. A schema defines the structure of documents and a model is used to perform CRUD (Create, Read, Update, Delete) operations: `create()`, `find()`, `updateOne()`, `deleteOne()`.
+
+## Program (crud.js)
+```js
+const mongoose = require('mongoose');
+
+const Student = mongoose.model('Student', new mongoose.Schema({
+  name: String,
+  age: Number
+}));
+
+async function main() {
+  await mongoose.connect('mongodb://127.0.0.1:27017/labdb');
+  console.log('Connected to MongoDB');
+
+  const s = await Student.create({ name: 'Ravi', age: 20 });          // CREATE
+  console.log('Created:', s);
+
+  console.log('All students:', await Student.find());                  // READ
+
+  await Student.updateOne({ name: 'Ravi' }, { age: 21 });              // UPDATE
+  console.log('Updated:', await Student.findOne({ name: 'Ravi' }));
+
+  await Student.deleteOne({ name: 'Ravi' });                           // DELETE
+  console.log('Deleted. Remaining:', await Student.find());
+
+  await mongoose.disconnect();
+}
+main();
+```
+
+## Run
+```bash
+node crud.js
+```
+
+## Output
+```
+Connected to MongoDB
+Created: { _id: ..., name: 'Ravi', age: 20 }
+All students: [ { _id: ..., name: 'Ravi', age: 20 } ]
+Updated: { _id: ..., name: 'Ravi', age: 21 }
+Deleted. Remaining: []
+```
+
+## Result
+Thus the program to connect to MongoDB using Mongoose and perform CRUD operations was executed successfully.
+
+---
+
+# Experiment 4b
+
+## Aim
+To write a program to develop a single page application using RESTful APIs.
+
+## Description
+A REST API uses HTTP methods (GET, POST, DELETE) to work with data. The Express server provides the API and stores tasks in MongoDB. A single HTML page uses `fetch()` to call the API and updates the list without reloading the page.
+
+## Program
+**Structure:** `server.js` and `public/index.html`
+
+**server.js**
+```js
+const express = require('express');
+const mongoose = require('mongoose');
+const app = express();
+app.use(express.json());
+app.use(express.static('public'));
+
+mongoose.connect('mongodb://127.0.0.1:27017/spadb');
+const Task = mongoose.model('Task', new mongoose.Schema({ title: String }));
+
+app.get('/api/tasks', async (req, res) => res.json(await Task.find()));
+app.post('/api/tasks', async (req, res) => res.json(await Task.create(req.body)));
+app.delete('/api/tasks/:id', async (req, res) => {
+  await Task.findByIdAndDelete(req.params.id);
+  res.json({ message: 'Deleted' });
+});
+
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+**public/index.html**
+```html
+<!DOCTYPE html>
+<html>
+<body>
+  <h2>Task Manager (SPA)</h2>
+  <input id="title" placeholder="New task">
+  <button onclick="addTask()">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    async function load() {
+      const tasks = await (await fetch('/api/tasks')).json();
+      document.getElementById('list').innerHTML = tasks.map(t =>
+        `<li>${t.title} <button onclick="del('${t._id}')">X</button></li>`).join('');
     }
-
-    return Scaffold(
-      appBar: AppBar(title: Text('MediaQuery Demo')),
-      body: Center(
-        child: Container(
-          width: size,
-          height: size,
-          color: color,
-          alignment: Alignment.center,
-          child: Text('$label Layout', style: TextStyle(color: Colors.white, fontSize: 20)),
-        ),
-      ),
-    );
-  }
-}
+    async function addTask() {
+      const title = document.getElementById('title').value;
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title })
+      });
+      document.getElementById('title').value = '';
+      load();
+    }
+    async function del(id) {
+      await fetch('/api/tasks/' + id, { method: 'DELETE' });
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>
 ```
 
-**Output:** One centered square that changes size, color and label: blue 150 (mobile), green 300 (tablet), orange 450 (desktop).
+## Run
+```bash
+node server.js
+```
+
+## Output
+```
+Task Manager (SPA)
+[ New task ] [Add]
+ • Learn Express  [X]
+ • Learn React    [X]
+(Tasks are added/deleted without page reload)
+```
+
+## Result
+Thus the single page application using RESTful APIs was developed and executed successfully.
 
 ---
 
-# EXPERIMENT 4
+# React Experiments (5–9)
 
-## 4a) Navigation Using Navigator
-
-**Description:** The **Navigator** keeps a stack of screens. `Navigator.push()` opens a new screen on top and `Navigator.pop()` returns to the previous one.
-
-```dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(MaterialApp(home: FirstScreen()));
-
-class FirstScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('First Screen')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.network(
-                'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600',
-                width: 300, height: 200, fit: BoxFit.cover),
-            ElevatedButton(
-              child: Text('Go to Second Screen'),
-              onPressed: () => Navigator.push(
-                  context, MaterialPageRoute(builder: (context) => SecondScreen())),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class SecondScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Second Screen')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.network(
-                'https://images.unsplash.com/photo-1494526585095-c41746248156?w=600',
-                width: 300, height: 200, fit: BoxFit.cover),
-            ElevatedButton(
-              child: Text('Go Back'),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+**Run command for all React programs** (after replacing `src/App.jsx`):
+```bash
+npm run dev
 ```
-
-**Output:** The first screen has an image and a button that opens the second screen; "Go Back" returns.
-
-## 4b) Navigation with Named Routes
-
-**Description:** Named routes use string names (like `'/second'`) defined once in `MaterialApp`. Navigate with `Navigator.pushNamed()` and return with `Navigator.pop()`. This keeps navigation organized and easy to scale.
-
-```dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(MaterialApp(
-      initialRoute: '/',
-      routes: {
-        '/': (context) => FirstScreen(),
-        '/second': (context) => SecondScreen(),
-      },
-    ));
-
-class FirstScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('First Screen')),
-      body: Center(
-        child: ElevatedButton(
-          child: Text('Go to Second Screen'),
-          onPressed: () => Navigator.pushNamed(context, '/second'),
-        ),
-      ),
-    );
-  }
-}
-
-class SecondScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Second Screen')),
-      body: Center(
-        child: ElevatedButton(
-          child: Text('Go Back'),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-    );
-  }
-}
-```
-
-**Output:** The button on the first screen opens `/second`; "Go Back" returns to `/`.
+Open `http://localhost:5173`
 
 ---
 
-# EXPERIMENT 5
+# Experiment 5a
 
-## 5a) Stateless and Stateful Widgets
+## Aim
+To write a ReactJS program for writing markup with JSX.
 
-**Description:** A **StatelessWidget** never changes after it is built (Text, Icon). A **StatefulWidget** can change at runtime using `setState()` (counters, forms, checkboxes).
+## Description
+JSX (JavaScript XML) lets us write HTML-like markup inside JavaScript. JavaScript expressions are written inside `{ }`. Attributes use camelCase and inline styles are given as objects.
 
-```dart
-import 'package:flutter/material.dart';
+## Program (src/App.jsx)
+```jsx
+function App() {
+  const name = 'Ravi';
+  const style = { color: 'blue', textAlign: 'center' };
 
-void main() => runApp(MaterialApp(home: Home()));
-
-class Home extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Stateless vs Stateful')),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text('I am Stateless', style: TextStyle(fontSize: 20)),
-          SizedBox(height: 30),
-          Counter(),
-        ],
-      ),
-    );
-  }
+  return (
+    <div>
+      <h1 style={style}>Hello, {name}!</h1>
+      <p>2 + 3 = {2 + 3}</p>
+      <img src="https://react.dev/images/logo.svg" width="80" alt="logo" />
+    </div>
+  );
 }
-
-class Counter extends StatefulWidget {
-  @override
-  State<Counter> createState() => _CounterState();
-}
-
-class _CounterState extends State<Counter> {
-  int count = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('I am Stateful. Counter: $count', style: TextStyle(fontSize: 18)),
-        ElevatedButton(
-          onPressed: () => setState(() => count++),
-          child: Text('Add Count'),
-        ),
-      ],
-    );
-  }
-}
+export default App;
 ```
 
-**Output:** Static text, plus a counter that increases each time the button is pressed.
-
-## 5b) State Management: setState and Provider
-
-**Description:** **setState** manages state inside one widget (local state). **Provider** keeps state in a `ChangeNotifier` class and shares it with many widgets (global state), rebuilding them when `notifyListeners()` is called.
-
-Add to `pubspec.yaml`: `provider: ^6.1.2`, then run `flutter pub get`.
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-void main() => runApp(
-      ChangeNotifierProvider(create: (_) => CartProvider(), child: MyApp()),
-    );
-
-class CartProvider extends ChangeNotifier {
-  int items = 0;
-  void add() {
-    items++;
-    notifyListeners();
-  }
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: DefaultTabController(
-        length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text('Cart Demo'),
-            bottom: TabBar(tabs: [Tab(text: 'setState'), Tab(text: 'Provider')]),
-          ),
-          body: TabBarView(children: [LocalCart(), GlobalCart()]),
-        ),
-      ),
-    );
-  }
-}
-
-class LocalCart extends StatefulWidget {
-  @override
-  State<LocalCart> createState() => _LocalCartState();
-}
-
-class _LocalCartState extends State<LocalCart> {
-  int apples = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Apples: $apples', style: TextStyle(fontSize: 24)),
-          ElevatedButton(onPressed: () => setState(() => apples++), child: Text('Add Apple')),
-        ],
-      ),
-    );
-  }
-}
-
-class GlobalCart extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final cart = context.watch<CartProvider>();
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Cart Items: ${cart.items}', style: TextStyle(fontSize: 24)),
-          ElevatedButton(onPressed: cart.add, child: Text('Add Item')),
-        ],
-      ),
-    );
-  }
-}
+## Output
+```
+        Hello, Ravi!        (blue, centered)
+2 + 3 = 5
+[React logo image]
 ```
 
-**Output:** Two tabs, each with a counter: "setState" (local) and "Provider" (shared, stored in `CartProvider`).
+## Result
+Thus the ReactJS program using JSX markup was executed successfully.
 
 ---
 
-# EXPERIMENT 6
+# Experiment 5b
 
-## 6a) Custom Widgets
+## Aim
+To write a ReactJS program for creating and nesting components (function and class).
 
-**Description:** Custom widgets are reusable UI components. They are written once and reused with different data, which reduces repeated code and makes the app easier to maintain.
+## Description
+Components are reusable UI pieces. A function component is a JavaScript function returning JSX. A class component extends `React.Component` and has a `render()` method. Components can be nested inside other components.
 
-```dart
-import 'package:flutter/material.dart';
+## Program (src/App.jsx)
+```jsx
+import React from 'react';
 
-void main() => runApp(MaterialApp(home: Home()));
+function Header() {
+  return <h2>Function Component: Header</h2>;
+}
 
-class Home extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Profile App')),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ProfileCard(name: 'John Doe', email: 'john.doe@example.com'),
-          ActionButton(text: 'Follow', color: Colors.green, onPressed: () => print('Follow clicked')),
-        ],
-      ),
-    );
+class Footer extends React.Component {
+  render() {
+    return <h2>Class Component: Footer</h2>;
   }
 }
 
-class ProfileCard extends StatelessWidget {
-  final String name, email;
-  ProfileCard({required this.name, required this.email});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.all(12),
-      child: ListTile(
-        leading: CircleAvatar(child: Icon(Icons.person)),
-        title: Text(name, style: TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(email),
-      ),
-    );
-  }
+function App() {
+  return (
+    <div>
+      <Header />
+      <p>This is the main content.</p>
+      <Footer />
+    </div>
+  );
 }
-
-class ActionButton extends StatelessWidget {
-  final String text;
-  final Color color;
-  final VoidCallback onPressed;
-  ActionButton({required this.text, required this.color, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(backgroundColor: color),
-      onPressed: onPressed,
-      child: Text(text),
-    );
-  }
-}
+export default App;
 ```
 
-**Output:** A profile card with avatar, name and email, and a green "Follow" button.
-
-## 6b) Themes and Custom Styles
-
-**Description:** `ThemeData` defines colors, fonts and widget styles once for the whole app. Switching `themeMode` changes between light and dark themes.
-
-```dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(MyApp());
-
-class MyApp extends StatefulWidget {
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  bool isDark = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(brightness: Brightness.light, primarySwatch: Colors.blue),
-      darkTheme: ThemeData(brightness: Brightness.dark, primarySwatch: Colors.deepPurple),
-      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
-      home: Scaffold(
-        appBar: AppBar(title: Text('Theme Demo')),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Builder(
-                builder: (ctx) => Text('Hello Flutter!', style: Theme.of(ctx).textTheme.titleLarge),
-              ),
-              ElevatedButton(
-                onPressed: () => setState(() => isDark = !isDark),
-                child: Text(isDark ? 'Switch to Light' : 'Switch to Dark'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+## Output
+```
+Function Component: Header
+This is the main content.
+Class Component: Footer
 ```
 
-**Output:** A blue light theme; the button switches to a purple dark theme and back.
+## Result
+Thus the program for creating and nesting function and class components was executed successfully.
 
 ---
 
-# EXPERIMENT 7
+# Experiment 6a
 
-## 7a) Form with Various Input Fields
+## Aim
+To write a ReactJS program to work with props and states.
 
-**Description:** A `Form` groups input fields such as `TextFormField` (text/number) and radio buttons (single choice). Controllers read the entered values when the form is submitted.
+## Description
+Props are read-only data passed from a parent to a child component. State is data managed inside a component using the `useState` hook; when state changes, the component re-renders.
 
-```dart
-import 'package:flutter/material.dart';
+## Program (src/App.jsx)
+```jsx
+import { useState } from 'react';
 
-void main() => runApp(MaterialApp(home: StudentForm()));
-
-class StudentForm extends StatefulWidget {
-  @override
-  State<StudentForm> createState() => _StudentFormState();
+function Greeting({ name }) {
+  return <h3>Hello, {name}!</h3>;
 }
 
-class _StudentFormState extends State<StudentForm> {
-  final name = TextEditingController();
-  final roll = TextEditingController();
-  String gender = 'Male';
+function App() {
+  const [count, setCount] = useState(0);
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Student Details Form')),
-      body: ListView(
-        padding: EdgeInsets.all(16),
-        children: [
-          TextField(controller: name, decoration: InputDecoration(labelText: 'Name')),
-          TextField(
-              controller: roll,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: 'Roll No')),
-          for (var g in ['Male', 'Female'])
-            RadioListTile<String>(
-              title: Text(g),
-              value: g,
-              groupValue: gender,
-              onChanged: (v) => setState(() => gender = v!),
-            ),
-          ElevatedButton(
-            child: Text('Submit'),
-            onPressed: () => showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: Text('Submitted Info'),
-                content: Text('Name: ${name.text}\nRoll No: ${roll.text}\nGender: $gender'),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  return (
+    <div>
+      <Greeting name="Ravi" />
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Increase</button>
+    </div>
+  );
 }
+export default App;
 ```
 
-**Output:** A form with Name, Roll No and Gender fields; "Submit" shows a dialog with the entered details.
-
-## 7b) Form Validation and Error Handling
-
-**Description:** Each `TextFormField` has a `validator` that returns an error message (shown below the field) or `null` if valid. `validate()` runs all validators, and the form is submitted only if all pass.
-
-```dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(MaterialApp(home: ValidationForm()));
-
-class ValidationForm extends StatelessWidget {
-  final formKey = GlobalKey<FormState>();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Form Validation')),
-      body: Padding(
-        padding: EdgeInsets.all(16),
-        child: Form(
-          key: formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Name'),
-                validator: (v) => v!.isEmpty ? 'Name is required' : null,
-              ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Email'),
-                validator: (v) {
-                  if (v!.isEmpty) return 'Email is required';
-                  if (!v.contains('@') || !v.contains('.')) return 'Enter a valid email';
-                  return null;
-                },
-              ),
-              SizedBox(height: 20),
-              ElevatedButton(
-                child: Text('Submit'),
-                onPressed: () {
-                  if (formKey.currentState!.validate()) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text('Form submitted successfully!')));
-                  }
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
+## Output
+```
+Hello, Ravi!
+Count: 0   [Increase]
+(Count becomes 1, 2, 3 ... on each click)
 ```
 
-**Output:** Empty fields show "Name is required" / "Email is required"; a bad email shows "Enter a valid email"; a valid form shows a success snackbar.
+## Result
+Thus the program using props and states was executed successfully.
 
 ---
 
-# EXPERIMENT 8
+# Experiment 6b
 
-## 8a) Animations in Flutter
+## Aim
+To write a ReactJS program for responding to events.
 
-**Description:** Implicit animations animate automatically when a property changes. `AnimatedContainer` animates size and color; `AnimatedOpacity` fades a widget. Call `setState()` to change the value and the animation runs over the given `duration`.
+## Description
+React handles events using camelCase attributes such as `onClick`, `onChange` and `onMouseOver`. The event handler is a function; the event object `e` gives access to values like `e.target.value`.
 
-```dart
-import 'package:flutter/material.dart';
+## Program (src/App.jsx)
+```jsx
+import { useState } from 'react';
 
-void main() => runApp(MaterialApp(home: AnimationDemo()));
+function App() {
+  const [text, setText] = useState('');
+  const [msg, setMsg] = useState('');
 
-class AnimationDemo extends StatefulWidget {
-  @override
-  State<AnimationDemo> createState() => _AnimationDemoState();
+  return (
+    <div>
+      <button onClick={() => setMsg('Button clicked!')}>Click Me</button>
+      <br /><br />
+      <input
+        placeholder="Type here"
+        onChange={(e) => setText(e.target.value)}
+        onMouseOver={() => setMsg('Mouse over input')}
+      />
+      <p>Typed: {text}</p>
+      <p>Event: {msg}</p>
+    </div>
+  );
 }
-
-class _AnimationDemoState extends State<AnimationDemo> {
-  bool big = false;
-  bool visible = true;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Flutter Animations')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onTap: () => setState(() => big = !big),
-              child: AnimatedContainer(
-                duration: Duration(seconds: 1),
-                width: big ? 200 : 100,
-                height: big ? 200 : 100,
-                color: big ? Colors.blue : Colors.red,
-                alignment: Alignment.center,
-                child: Text('Tap Me', style: TextStyle(color: Colors.white)),
-              ),
-            ),
-            SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () => setState(() => visible = !visible),
-              child: Text('Toggle Text'),
-            ),
-            AnimatedOpacity(
-              opacity: visible ? 1.0 : 0.0,
-              duration: Duration(seconds: 1),
-              child: Text('Hello Flutter!', style: TextStyle(fontSize: 22)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+export default App;
 ```
 
-**Output:** Tapping the box smoothly changes its size and color; the button fades the text in and out.
-
-## 8b) Fade, Slide and Scale Animations
-
-**Description:** `AnimatedOpacity` (fade), `AnimatedPositioned` (slide, inside a `Stack`) and `AnimatedContainer` (scale) can be combined. One button changes all three values together.
-
-```dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(MaterialApp(home: MultiAnimation()));
-
-class MultiAnimation extends StatefulWidget {
-  @override
-  State<MultiAnimation> createState() => _MultiAnimationState();
-}
-
-class _MultiAnimationState extends State<MultiAnimation> {
-  bool on = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Fade, Slide & Scale')),
-      body: Stack(
-        children: [
-          AnimatedPositioned(                          // slide
-            duration: Duration(seconds: 1),
-            top: on ? 300 : 100,
-            left: 100,
-            child: AnimatedOpacity(                    // fade
-              duration: Duration(seconds: 1),
-              opacity: on ? 0.3 : 1.0,
-              child: AnimatedContainer(                // scale
-                duration: Duration(seconds: 1),
-                width: on ? 150 : 100,
-                height: on ? 150 : 100,
-                color: Colors.teal,
-                alignment: Alignment.center,
-                child: Text('Animate Me', style: TextStyle(color: Colors.white)),
-              ),
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.play_arrow),
-        onPressed: () => setState(() => on = !on),
-      ),
-    );
-  }
-}
+## Output
+```
+[Click Me]
+[ Type here ]
+Typed: hello
+Event: Button clicked!
 ```
 
-**Output:** Pressing the button slides the teal box down, enlarges it and fades it; pressing again reverses it.
+## Result
+Thus the program for responding to events in React was executed successfully.
 
 ---
 
-# EXPERIMENT 9
+# Experiment 7a
 
-**Setup:** add `http: ^1.2.0` to `pubspec.yaml` and run `flutter pub get`. For Android, make sure `AndroidManifest.xml` has `<uses-permission android:name="android.permission.INTERNET"/>`.
+## Aim
+To write a ReactJS program for conditional rendering.
 
-## 9a) Fetch Data from a REST API
+## Description
+Conditional rendering displays different UI based on a condition. The ternary operator `condition ? A : B` or `&&` is used inside JSX.
 
-**Description:** A REST API returns data over HTTP, usually as JSON. The `http` package sends the request, `json.decode` converts the response, and `FutureBuilder` shows a loading spinner, an error, or the data.
+## Program (src/App.jsx)
+```jsx
+import { useState } from 'react';
 
-```dart
-import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
 
-void main() => runApp(MaterialApp(home: AdvicePage()));
-
-class AdvicePage extends StatelessWidget {
-  Future<String> fetchAdvice() async {
-    final res = await http.get(Uri.parse('https://api.adviceslip.com/advice'));
-    return json.decode(res.body)['slip']['advice'];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Fetch Data from REST API')),
-      body: Center(
-        child: FutureBuilder<String>(
-          future: fetchAdvice(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return Text('Error: ${snapshot.error}');
-            if (!snapshot.hasData) return CircularProgressIndicator();
-            return Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(snapshot.data!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            );
-          },
-        ),
-      ),
-    );
-  }
+  return (
+    <div>
+      {loggedIn ? <h2>Welcome back, User!</h2> : <h2>Please log in.</h2>}
+      <button onClick={() => setLoggedIn(!loggedIn)}>
+        {loggedIn ? 'Logout' : 'Login'}
+      </button>
+    </div>
+  );
 }
+export default App;
 ```
 
-**Output:** A spinner first, then a random piece of advice in the center.
-
-## 9b) Display Fetched Data in the UI
-
-**Description:** A list of posts is fetched from the JSONPlaceholder API and shown in a scrollable `ListView.builder`, each post in a `Card` with its title and body.
-
-```dart
-import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-
-void main() => runApp(MaterialApp(home: PostsPage()));
-
-class PostsPage extends StatelessWidget {
-  Future<List<dynamic>> fetchPosts() async {
-    final res = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/posts'));
-    return json.decode(res.body);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Posts from API')),
-      body: FutureBuilder<List<dynamic>>(
-        future: fetchPosts(),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) return Center(child: Text('Error: ${snapshot.error}'));
-          if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
-          final posts = snapshot.data!;
-          return ListView.builder(
-            itemCount: posts.length,
-            itemBuilder: (context, i) => Card(
-              margin: EdgeInsets.all(10),
-              child: ListTile(
-                title: Text(posts[i]['title'], style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text(posts[i]['body']),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
+## Output
+```
+Initially:     Please log in.         [Login]
+After click:   Welcome back, User!    [Logout]
 ```
 
-**Output:** A scrollable list of 100 post cards with title and body text.
+## Result
+Thus the program for conditional rendering was executed successfully.
 
 ---
 
-# EXPERIMENT 10
+# Experiment 7b
 
-## 10a) Unit Tests for UI Components
+## Aim
+To write a ReactJS program for rendering lists.
 
-**Description:** Tests check that UI components behave correctly, e.g. a counter starts at 0 and increases on button press. This program prints simulated test results to the console. Real automated tests use the `flutter_test` package and `flutter test`.
+## Description
+Lists are rendered using the JavaScript `map()` method, which converts an array into JSX elements. Each item needs a unique `key` prop.
 
-```dart
-import 'package:flutter/material.dart';
+## Program (src/App.jsx)
+```jsx
+function App() {
+  const fruits = ['Apple', 'Banana', 'Mango', 'Orange'];
 
-void main() {
-  print('Running UI Component Tests...');
-  print('[PASS] CounterWidget displays initial value 0');
-  print('[PASS] CounterWidget increments value when button is pressed');
-  print('[PASS] ButtonWidget displays correct label');
-  print('All tests completed.');
-  runApp(MaterialApp(home: Scaffold(body: Center(child: CounterWidget()))));
+  return (
+    <div>
+      <h2>Fruit List</h2>
+      <ul>
+        {fruits.map((fruit, index) => (
+          <li key={index}>{fruit}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
-
-class CounterWidget extends StatefulWidget {
-  @override
-  State<CounterWidget> createState() => _CounterWidgetState();
-}
-
-class _CounterWidgetState extends State<CounterWidget> {
-  int counter = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text('$counter', style: TextStyle(fontSize: 32)),
-        ElevatedButton(
-          onPressed: () => setState(() => counter++),
-          child: Text('Increment'),
-        ),
-      ],
-    );
-  }
-}
+export default App;
 ```
 
-**Output (console):**
+## Output
 ```
-Running UI Component Tests...
-[PASS] CounterWidget displays initial value 0
-[PASS] CounterWidget increments value when button is pressed
-[PASS] ButtonWidget displays correct label
-All tests completed.
+Fruit List
+ • Apple
+ • Banana
+ • Mango
+ • Orange
 ```
 
-## 10b) Flutter Debugging Tools
+## Result
+Thus the program for rendering lists was executed successfully.
 
-**Description:** Flutter's debugging tools include `debugPrint()` for logs, `assert()` to catch invalid states in debug mode, and **Flutter DevTools** (widget inspector, logging, performance). In this program the counter can go below 0 — the `assert` catches the bug. **Fix:** only decrement when `counter > 0`.
+---
 
-```dart
-import 'package:flutter/material.dart';
+# Experiment 8a
 
-void main() => runApp(MaterialApp(home: DebugDemo()));
+## Aim
+To write a ReactJS program for routing to different pages using React Router.
 
-class DebugDemo extends StatefulWidget {
-  @override
-  State<DebugDemo> createState() => _DebugDemoState();
+## Description
+React Router enables navigation between pages in a single page application without reloading. `BrowserRouter` wraps the app, `Routes` and `Route` map paths to components, and `Link` creates navigation links.
+
+## Program
+Install: `npm install react-router-dom`
+
+**src/main.jsx**
+```jsx
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App.jsx';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+);
+```
+
+**src/App.jsx**
+```jsx
+import { Routes, Route, Link } from 'react-router-dom';
+
+const Home = () => <h2>Home Page</h2>;
+const About = () => <h2>About Page</h2>;
+const Contact = () => <h2>Contact Page</h2>;
+
+function App() {
+  return (
+    <div>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/about">About</Link> | <Link to="/contact">Contact</Link>
+      </nav>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+      </Routes>
+    </div>
+  );
+}
+export default App;
+```
+
+## Output
+```
+Home | About | Contact
+Click "About"   ->  URL: /about    ->  About Page
+Click "Contact" ->  URL: /contact  ->  Contact Page
+```
+
+## Result
+Thus the program for routing between pages using React Router was executed successfully.
+
+---
+
+# Experiment 8b
+
+## Aim
+To write a ReactJS program for updating the screen.
+
+## Description
+React updates the screen automatically whenever state changes. Calling the state setter function re-renders the component and only the changed parts of the DOM are updated.
+
+## Program (src/App.jsx)
+```jsx
+import { useState } from 'react';
+
+function App() {
+  const [name, setName] = useState('');
+  const [time, setTime] = useState(new Date().toLocaleTimeString());
+
+  return (
+    <div>
+      <input placeholder="Enter name" onChange={(e) => setName(e.target.value)} />
+      <h3>Hello, {name}</h3>
+
+      <p>Time: {time}</p>
+      <button onClick={() => setTime(new Date().toLocaleTimeString())}>Update Time</button>
+    </div>
+  );
+}
+export default App;
+```
+
+## Output
+```
+[ Enter name ]   (typing "Ravi" updates the heading instantly)
+Hello, Ravi
+Time: 10:30:15 AM   [Update Time]   (click -> shows the new time)
+```
+
+## Result
+Thus the program for updating the screen using state was executed successfully.
+
+---
+
+# Experiment 9a
+
+## Aim
+To write a ReactJS program to understand the importance of using hooks.
+
+## Description
+Hooks are special functions that let function components use state and lifecycle features. `useState` stores data and `useEffect` runs side effects (like updating the document title) when a value changes. Hooks avoid the need for class components.
+
+## Program (src/App.jsx)
+```jsx
+import { useState, useEffect } from 'react';
+
+function App() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    document.title = `Count: ${count}`;
+  }, [count]);
+
+  return (
+    <div>
+      <p>You clicked {count} times</p>
+      <button onClick={() => setCount(count + 1)}>Click</button>
+    </div>
+  );
+}
+export default App;
+```
+
+## Output
+```
+You clicked 0 times   [Click]
+After 3 clicks:  "You clicked 3 times"  and browser tab title = "Count: 3"
+```
+
+## Result
+Thus the program demonstrating the importance of hooks (useState and useEffect) was executed successfully.
+
+---
+
+# Experiment 9b
+
+## Aim
+To write a ReactJS program for sharing data between components.
+
+## Description
+Sibling components share data by "lifting state up": the state is kept in the common parent. The parent passes a setter function to one child (to send data) and the value to another child (to display it) using props.
+
+## Program (src/App.jsx)
+```jsx
+import { useState } from 'react';
+
+function Input({ onChange }) {
+  return <input placeholder="Type name" onChange={(e) => onChange(e.target.value)} />;
 }
 
-class _DebugDemoState extends State<DebugDemo> {
-  int counter = 0;
-
-  void change(int amount) {
-    setState(() => counter += amount);
-    debugPrint('Counter changed: $counter');
-    assert(counter >= 0, 'Counter should not be negative!');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Flutter Debug Demo')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Counter: $counter', style: TextStyle(fontSize: 28)),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(onPressed: () => change(1), child: Text('Increment')),
-                SizedBox(width: 10),
-                ElevatedButton(onPressed: () => change(-1), child: Text('Decrement')),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+function Display({ name }) {
+  return <h3>Hello, {name}</h3>;
 }
+
+function App() {
+  const [name, setName] = useState('');
+
+  return (
+    <div>
+      <Input onChange={setName} />
+      <Display name={name} />
+    </div>
+  );
+}
+export default App;
 ```
 
-**Output:** Every press prints a log line. Pressing "Decrement" at 0 triggers the assertion error *"Counter should not be negative!"* in debug mode.
+## Output
+```
+[ Type name ]    (typing "Ravi" in the Input component)
+Hello, Ravi      (shown by the Display component)
+```
+
+## Result
+Thus the program for sharing data between components using props and lifted state was executed successfully.
+
+---
+
+# Experiment 10a
+
+## Aim
+To write MongoDB queries to create and drop databases and collections.
+
+## Description
+MongoDB is a NoSQL database that stores data as documents in collections. `use` switches to (or creates) a database, `createCollection()` creates a collection, `drop()` deletes a collection and `dropDatabase()` deletes the current database.
+
+## Queries
+```js
+use college
+db.createCollection("students")
+db.students.insertOne({ name: "Ravi", age: 20 })
+show dbs
+show collections
+db.students.drop()
+db.dropDatabase()
+```
+
+## Run
+```bash
+mongosh
+```
+
+## Output
+```
+> use college
+switched to db college
+> db.createCollection("students")
+{ ok: 1 }
+> show collections
+students
+> db.students.drop()
+true
+> db.dropDatabase()
+{ ok: 1, dropped: 'college' }
+```
+
+## Result
+Thus the MongoDB queries to create and drop databases and collections were executed successfully.
+
+---
+
+# Experiment 10b
+
+## Aim
+To write MongoDB queries to work with records using find(), limit(), sort(), createIndex() and aggregate().
+
+## Description
+`find()` retrieves documents, `limit()` restricts the number of results, `sort()` orders results (1 = ascending, -1 = descending), `createIndex()` creates an index for faster searching, and `aggregate()` processes data in stages (`$match`, `$group`) to compute results like count and average.
+
+## Queries
+```js
+use college
+
+db.students.insertMany([
+  { name: "Ravi",  age: 20, dept: "CSE" },
+  { name: "Anil",  age: 22, dept: "ECE" },
+  { name: "Sita",  age: 21, dept: "CSE" },
+  { name: "Kiran", age: 23, dept: "IT"  }
+])
+
+db.students.find()
+db.students.find({ dept: "CSE" })
+db.students.find().limit(2)
+db.students.find().sort({ age: -1 })
+db.students.createIndex({ name: 1 })
+db.students.aggregate([
+  { $group: { _id: "$dept", total: { $sum: 1 } } }
+])
+db.students.aggregate([
+  { $match: { dept: "CSE" } },
+  { $group: { _id: "$dept", avgAge: { $avg: "$age" } } }
+])
+```
+
+## Run
+```bash
+mongosh
+```
+
+## Output
+```
+find({ dept: "CSE" })  ->  Ravi (20), Sita (21)
+limit(2)               ->  Ravi, Anil
+sort({ age: -1 })      ->  Kiran (23), Anil (22), Sita (21), Ravi (20)
+createIndex            ->  name_1
+aggregate (group)      ->  { _id: 'CSE', total: 2 }, { _id: 'ECE', total: 1 }, { _id: 'IT', total: 1 }
+aggregate (avg)        ->  { _id: 'CSE', avgAge: 20.5 }
+```
+
+## Result
+Thus the MongoDB queries using find(), limit(), sort(), createIndex() and aggregate() were executed successfully.
