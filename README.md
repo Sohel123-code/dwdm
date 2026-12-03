@@ -1,1033 +1,598 @@
-# Full Stack Development Lab – Record
-
-## Setup (One-time)
-
-**Express (Exp 1–4)**
-```bash
-mkdir lab && cd lab
-npm init -y
-npm install express ejs express-session cookie-parser mongoose
-```
-
-**React (Exp 5–9)**
-```bash
-npm create vite@latest myapp -- --template react
-cd myapp
-npm install
-npm install react-router-dom
-```
-
-**MongoDB (Exp 4 & 10):** MongoDB server must be running. Shell: `mongosh`
+# ADSA Lab: Answers
 
 ---
 
-# Experiment 1a
+## 1. AVL Tree (insert, delete, inorder to file)
 
-## Aim
-To write a program in ExpressJS to define a route, handle routes, use route parameters, query parameters and URL building.
+**Aim:** To construct an AVL tree from elements stored in a file, perform insert and delete, and write the inorder traversal to a new file.
 
-## Description
-Express handles requests using routes. A route has an HTTP method, a path and a handler function. Route parameters (`/user/:id`) are read using `req.params`, query parameters (`?name=Ravi`) are read using `req.query`. A URL can be built using `URLSearchParams`.
+**Description:** An AVL tree is a self-balancing BST where the balance factor (left height − right height) of every node is −1, 0 or 1. After each insert or delete, the tree is rebalanced using LL, RR, LR or RL rotations. Inorder traversal of a BST gives sorted keys.
 
-## Program (app.js)
-```js
-const express = require('express');
-const app = express();
+```python
+class N:
+    def __init__(s, k): s.key, s.l, s.r, s.h = k, None, None, 1
 
-app.get('/', (req, res) => res.send('Home Page'));
+def height(n): return n.h if n else 0
+def upd(n): n.h = 1 + max(height(n.l), height(n.r))
+def bal(n): return height(n.l) - height(n.r) if n else 0
 
-app.get('/user/:id', (req, res) => res.send(`User ID: ${req.params.id}`));
+def rr(y):                      # right rotation
+    x = y.l; y.l = x.r; x.r = y; upd(y); upd(x); return x
+def lr(x):                      # left rotation
+    y = x.r; x.r = y.l; y.l = x; upd(x); upd(y); return y
 
-app.get('/search', (req, res) => {
-  res.send(`Name: ${req.query.name}, Age: ${req.query.age}`);
-});
+def rebalance(n):
+    upd(n); b = bal(n)
+    if b > 1:
+        if bal(n.l) < 0: n.l = lr(n.l)
+        return rr(n)
+    if b < -1:
+        if bal(n.r) > 0: n.r = rr(n.r)
+        return lr(n)
+    return n
 
-app.get('/build', (req, res) => {
-  const url = '/search?' + new URLSearchParams({ name: 'Ravi', age: 20 });
-  res.send(`Built URL: <a href="${url}">${url}</a>`);
-});
+def insert(n, k):
+    if not n: return N(k)
+    if k < n.key: n.l = insert(n.l, k)
+    elif k > n.key: n.r = insert(n.r, k)
+    return rebalance(n)
 
-app.post('/data', (req, res) => res.send('POST request'));
-app.put('/data', (req, res) => res.send('PUT request'));
-app.delete('/data', (req, res) => res.send('DELETE request'));
+def delete(n, k):
+    if not n: return n
+    if k < n.key: n.l = delete(n.l, k)
+    elif k > n.key: n.r = delete(n.r, k)
+    else:
+        if not n.l: return n.r
+        if not n.r: return n.l
+        t = n.r
+        while t.l: t = t.l
+        n.key = t.key
+        n.r = delete(n.r, t.key)
+    return rebalance(n)
 
-app.listen(3000, () => console.log('Server running on http://localhost:3000'));
+def inorder(n, res):
+    if n:
+        inorder(n.l, res); res.append(n.key); inorder(n.r, res)
+
+# create input file
+open("input.txt", "w").write("10 20 30 40 50 25")
+
+root = None
+for x in map(int, open("input.txt").read().split()):
+    root = insert(root, x)
+
+root = insert(root, 15);  print("Inserted 15")
+root = delete(root, 20);  print("Deleted 20")
+
+res = []; inorder(root, res)
+open("output.txt", "w").write(" ".join(map(str, res)))
+print("Inorder (written to output.txt):", res)
 ```
 
-## Run
-```bash
-node app.js
+**Output:**
 ```
-
-## Output
+Inserted 15
+Deleted 20
+Inorder (written to output.txt): [10, 15, 25, 30, 40, 50]
 ```
-Terminal:  Server running on http://localhost:3000
-
-/                         ->  Home Page
-/user/10                  ->  User ID: 10
-/search?name=Ravi&age=20  ->  Name: Ravi, Age: 20
-/build                    ->  Built URL: /search?name=Ravi&age=20
-```
-
-## Result
-Thus the ExpressJS program for routing, route parameters, query parameters and URL building was executed successfully.
 
 ---
 
-# Experiment 1b
+## 2. Min Heap and Max Heap
 
-## Aim
-To write a program in ExpressJS to show the working of middleware.
+**Aim:** To construct a Min and Max Heap using arrays, delete an element and display the heaps.
 
-## Description
-Middleware are functions that run between the request and the response. They receive `req`, `res` and `next`. Calling `next()` passes control to the next middleware. Types used here: application-level, route-level and error-handling middleware.
+**Description:** A Min Heap keeps the smallest element at the root, and a Max Heap keeps the largest. Python's `heapq` is a min-heap, so a max-heap is simulated by storing negated values. After removing an element, `heapify` restores the heap property.
 
-## Program (app.js)
-```js
-const express = require('express');
-const app = express();
+```python
+import heapq
 
-// Application-level middleware
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.url}`);
-  next();
-});
+a = [10,20,30,50,40]
 
-// Route-level middleware
-const checkAge = (req, res, next) => {
-  if (req.query.age >= 18) next();
-  else res.send('Access denied: age must be 18+');
-};
+mn = a.copy()
+mx = [-x for x in a]
 
-app.get('/', (req, res) => res.send('Home'));
-app.get('/adult', checkAge, (req, res) => res.send('Welcome, adult!'));
+heapq.heapify(mn)
+heapq.heapify(mx)
 
-// Error-handling middleware
-app.use((err, req, res, next) => res.status(500).send('Something went wrong'));
+print("heap before deletion")
+print("Min heap:",mn)
+print("Max heap:", [-x for x in mx])
 
-app.listen(3000, () => console.log('Server started on port 3000'));
+x = 30
+
+mn.remove(x)
+mx.remove(-x)
+
+heapq.heapify(mn)
+heapq.heapify(mx)
+
+print("heap after deletion")
+print("Min heap:",mn)
+print("Max heap:", [-x for x in mx])
 ```
 
-## Run
-```bash
-node app.js
+**Output:**
 ```
-
-## Output
+heap before deletion
+Min heap: [10, 20, 30, 50, 40]
+Max heap: [50, 40, 30, 20, 10]
+heap after deletion
+Min heap: [10, 20, 50, 40]
+Max heap: [50, 40, 20, 10]
 ```
-Terminal:
-Server started on port 3000
-GET /adult?age=20
-GET /adult?age=10
-
-/adult?age=20  ->  Welcome, adult!
-/adult?age=10  ->  Access denied: age must be 18+
-```
-
-## Result
-Thus the program demonstrating application-level, route-level and error-handling middleware was executed successfully.
 
 ---
 
-# Experiment 2a
+## 3. BFT and DFT
 
-## Aim
-To write a program in ExpressJS using a templating engine.
+**Aim:** To implement Breadth First Traversal and Depth First Traversal on a graph using (a) an adjacency matrix and (b) adjacency lists.
 
-## Description
-A templating engine lets us create HTML pages with dynamic data. EJS (Embedded JavaScript) is used here. `<%= %>` prints a value and `<% %>` runs JavaScript code. `res.render()` sends data to the template.
+**Description:** BFT visits vertices level by level using a queue. DFT goes as deep as possible along each branch using recursion (a stack) before backtracking. A visited set prevents revisiting vertices.
 
-## Program
-**Structure:** `app.js` and `views/index.ejs`
+### a) Adjacency Matrix
+```python
+g = [[0, 1, 1, 0],
+     [1, 0, 0, 1],
+     [1, 0, 0, 1],
+     [0, 1, 1, 0]]
 
-**app.js**
-```js
-const express = require('express');
-const app = express();
-app.set('view engine', 'ejs');
+def bft(s):
+    q = [s]
+    visited = {s}
 
-app.get('/', (req, res) => {
-  res.render('index', { name: 'Ravi', subjects: ['HTML', 'Node', 'React'] });
-});
+    while q:
+        u = q.pop(0)
+        print(u, end=" ")
 
-app.listen(3000, () => console.log('http://localhost:3000'));
+        for v in range(len(g)):
+            if g[u][v] and v not in visited:
+                q.append(v)
+                visited.add(v)
+
+def dft(u, visited):
+    visited.add(u)
+    print(u, end=" ")
+
+    for v in range(len(g)):
+        if g[u][v] and v not in visited:
+            dft(v, visited)
+
+print("BFT:")
+bft(0)
+
+print("\nDFT:")
+dft(0, set())
 ```
 
-**views/index.ejs**
-```html
-<h1>Hello, <%= name %>!</h1>
-<ul>
-  <% subjects.forEach(s => { %>
-    <li><%= s %></li>
-  <% }) %>
-</ul>
+**Output:**
+```
+BFT:
+0 1 2 3
+DFT:
+0 1 3 2
 ```
 
-## Run
-```bash
-node app.js
+### b) Adjacency Lists
+```python
+g = {0: [1, 2],
+     1: [0, 3],
+     2: [0, 3],
+     3: [1, 2]}
+
+def bft(s):
+    q = [s]
+    visited = {s}
+
+    while q:
+        u = q.pop(0)
+        print(u, end=" ")
+
+        for v in g[u]:
+            if v not in visited:
+                q.append(v)
+                visited.add(v)
+
+def dft(u, visited):
+    visited.add(u)
+    print(u, end=" ")
+
+    for v in g[u]:
+        if v not in visited:
+            dft(v, visited)
+
+print("BFT:")
+bft(0)
+
+print("\nDFT:")
+dft(0, set())
 ```
 
-## Output
+**Output:**
 ```
-Hello, Ravi!
- • HTML
- • Node
- • React
+BFT:
+0 1 2 3
+DFT:
+0 1 3 2
 ```
-
-## Result
-Thus the ExpressJS program using the EJS templating engine was executed successfully.
 
 ---
 
-# Experiment 2b
+## 4. Bi-connected Components
 
-## Aim
-To write a program in ExpressJS to work with form data.
+**Aim:** To find the bi-connected components of a given undirected graph.
 
-## Description
-Form data submitted using POST is read in Express using the built-in middleware `express.urlencoded()`. The values are available in `req.body`.
+**Description:** A bi-connected component is a maximal subgraph that stays connected after removing any single vertex. DFS is used with discovery time `disc` and `low` (the earliest discovered vertex reachable from a subtree). Edges are pushed on a stack, and whenever `low[v] >= disc[u]`, `u` is an articulation point for `v`'s subtree. The edges are then popped as one component.
 
-## Program (app.js)
-```js
-const express = require('express');
-const app = express();
-app.use(express.urlencoded({ extended: true }));
+```python
+def bcc(n, edges):
+    adj = [[] for _ in range(n)]
+    for u, v in edges:
+        adj[u].append(v); adj[v].append(u)
+    disc = [-1]*n; low = [0]*n; st = []; res = []; t = [0]
 
-app.get('/', (req, res) => {
-  res.send(`
-    <form method="POST" action="/submit">
-      Name: <input name="name"><br>
-      Email: <input name="email"><br>
-      <button>Submit</button>
-    </form>`);
-});
+    def dfs(u, p):
+        disc[u] = low[u] = t[0]; t[0] += 1
+        for v in adj[u]:
+            if v == p: continue
+            if disc[v] == -1:
+                st.append((u, v))
+                dfs(v, u)
+                low[u] = min(low[u], low[v])
+                if low[v] >= disc[u]:          # articulation point found
+                    comp = []
+                    while True:
+                        e = st.pop(); comp.append(e)
+                        if e == (u, v): break
+                    res.append(comp)
+            elif disc[v] < disc[u]:            # back edge
+                st.append((u, v))
+                low[u] = min(low[u], disc[v])
 
-app.post('/submit', (req, res) => {
-  res.send(`Received -> Name: ${req.body.name}, Email: ${req.body.email}`);
-});
+    for i in range(n):
+        if disc[i] == -1: dfs(i, -1)
+    return res
 
-app.listen(3000, () => console.log('http://localhost:3000'));
+edges = [(0,1),(1,2),(2,0),(1,3),(3,4)]
+for i, c in enumerate(bcc(5, edges), 1):
+    print(f"Biconnected Component {i}:", c)
 ```
 
-## Run
-```bash
-node app.js
+**Output:**
 ```
-
-## Output
+Biconnected Component 1: [(3, 4)]
+Biconnected Component 2: [(1, 3)]
+Biconnected Component 3: [(2, 0), (1, 2), (0, 1)]
 ```
-Form page:  Name: [ Ravi ]  Email: [ ravi@gmail.com ]  [Submit]
-
-After submit:
-Received -> Name: Ravi, Email: ravi@gmail.com
-```
-
-## Result
-Thus the ExpressJS program to receive and display form data was executed successfully.
 
 ---
 
-# Experiment 3a
+## 5. Quick Sort and Merge Sort (execution time)
 
-## Aim
-To write a program in ExpressJS for session management using cookies and sessions.
+**Aim:** To implement Quick Sort and Merge Sort and compare their execution times for different input sizes in average, best and worst cases.
 
-## Description
-A cookie is small data stored in the browser (`cookie-parser`). A session stores user data on the server and identifies the user using a session ID cookie (`express-session`). Here a cookie is set/read and a session is used to count page visits.
+**Description:** Both are divide-and-conquer sorts. Quick Sort partitions around a pivot (average O(n log n), worst O(n²) with bad pivots). Merge Sort splits in half and merges (always O(n log n)). Here the random array is the average case, the sorted array is the best case, and the reverse-sorted array is the worst case. Since the pivot is the middle element, Quick Sort does not degrade on sorted input.
 
-## Program (app.js)
-```js
-const express = require('express');
-const cookieParser = require('cookie-parser');
-const session = require('express-session');
-const app = express();
+```python
+import random, time
 
-app.use(cookieParser());
-app.use(session({ secret: 'mySecret', resave: false, saveUninitialized: true }));
+def quick_sort(a):
+    if len(a) <= 1: return a
+    p = a[len(a)//2]
+    return (quick_sort([x for x in a if x < p]) +
+            [x for x in a if x == p] +
+            quick_sort([x for x in a if x > p]))
 
-app.get('/setcookie', (req, res) => {
-  res.cookie('user', 'Ravi', { maxAge: 60000 });
-  res.send('Cookie set');
-});
-app.get('/getcookie', (req, res) => res.send(`Cookie value: ${req.cookies.user}`));
+def merge_sort(a):
+    if len(a) <= 1: return a
+    m = len(a)//2
+    l, r = merge_sort(a[:m]), merge_sort(a[m:])
+    res, i, j = [], 0, 0
+    while i < len(l) and j < len(r):
+        if l[i] < r[j]: res.append(l[i]); i += 1
+        else:           res.append(r[j]); j += 1
+    return res + l[i:] + r[j:]
 
-app.get('/visit', (req, res) => {
-  req.session.count = (req.session.count || 0) + 1;
-  res.send(`You visited this page ${req.session.count} times`);
-});
+def timeit(f, a):
+    s = time.time(); f(a.copy()); return time.time() - s
 
-app.get('/destroy', (req, res) => {
-  req.session.destroy();
-  res.send('Session destroyed');
-});
-
-app.listen(3000, () => console.log('http://localhost:3000'));
+for n in [1000, 5000, 10000]:
+    avg = [random.randint(0, n) for _ in range(n)]
+    cases = {"Average": avg, "Best": sorted(avg), "Worst": sorted(avg, reverse=True)}
+    print(f"\nInput size: {n}")
+    for name, arr in cases.items():
+        print(f"{name:8} Quick: {timeit(quick_sort, arr):.5f}s  Merge: {timeit(merge_sort, arr):.5f}s")
 ```
 
-## Run
-```bash
-node app.js
+**Output (sample; times vary by machine):**
 ```
+Input size: 1000
+Average  Quick: 0.00229s  Merge: 0.00594s
+Best     Quick: 0.00131s  Merge: 0.00384s
+Worst    Quick: 0.00126s  Merge: 0.00267s
 
-## Output
-```
-/setcookie  ->  Cookie set
-/getcookie  ->  Cookie value: Ravi
-/visit      ->  You visited this page 1 times
-/visit      ->  You visited this page 2 times   (after refresh)
-/destroy    ->  Session destroyed
-```
+Input size: 5000
+Average  Quick: 0.01103s  Merge: 0.02673s
+Best     Quick: 0.00829s  Merge: 0.01253s
+Worst    Quick: 0.01002s  Merge: 0.01602s
 
-## Result
-Thus the program for session management using cookies and sessions was executed successfully.
+Input size: 10000
+Average  Quick: 0.02439s  Merge: 0.03977s
+Best     Quick: 0.02247s  Merge: 0.03548s
+Worst    Quick: 0.01557s  Merge: 0.02738s
+```
 
 ---
 
-# Experiment 3b
+## 6. Single Source Shortest Path (Dijkstra): Matrix vs List
 
-## Aim
-To write a program in ExpressJS for user authentication.
+**Aim:** To compare the performance of Dijkstra's greedy algorithm when the graph is stored as an adjacency matrix and as adjacency lists.
 
-## Description
-Authentication verifies a user's identity. The user submits a username and password. If they match, a session flag `loggedIn` is stored. Protected routes check this flag and redirect to the login page if the user is not logged in.
+**Description:** Dijkstra repeatedly picks the unvisited vertex with the smallest distance (the greedy choice) and relaxes its edges. With an adjacency matrix this takes O(V²). With adjacency lists and a min-heap it takes O((V+E) log V), which is faster for sparse graphs.
 
-## Program (app.js)
-```js
-const express = require('express');
-const session = require('express-session');
-const app = express();
+```python
+import heapq, time, random
+INF = float('inf')
 
-app.use(express.urlencoded({ extended: true }));
-app.use(session({ secret: 'authSecret', resave: false, saveUninitialized: false }));
+def dij_matrix(g, s):
+    n = len(g); d = [INF]*n; d[s] = 0; vis = [False]*n
+    for _ in range(n):
+        u = min((i for i in range(n) if not vis[i]), key=lambda i: d[i])
+        vis[u] = True
+        for v in range(n):
+            if g[u][v] and d[u] + g[u][v] < d[v]:
+                d[v] = d[u] + g[u][v]
+    return d
 
-const user = { username: 'admin', password: '1234' };
+def dij_list(g, s):
+    d = [INF]*len(g); d[s] = 0; pq = [(0, s)]
+    while pq:
+        du, u = heapq.heappop(pq)
+        if du > d[u]: continue
+        for v, w in g[u]:
+            if du + w < d[v]:
+                d[v] = du + w
+                heapq.heappush(pq, (d[v], v))
+    return d
 
-app.get('/login', (req, res) => {
-  res.send(`
-    <form method="POST" action="/login">
-      Username: <input name="username"><br>
-      Password: <input type="password" name="password"><br>
-      <button>Login</button>
-    </form>`);
-});
+# Correctness on small graph
+M = [[0,2,0,6,0],[2,0,3,8,5],[0,3,0,0,7],[6,8,0,0,9],[0,5,7,9,0]]
+L = [[(j, M[i][j]) for j in range(5) if M[i][j]] for i in range(5)]
+print("Matrix:", dij_matrix(M, 0))
+print("List  :", dij_list(L, 0))
 
-app.post('/login', (req, res) => {
-  const { username, password } = req.body;
-  if (username === user.username && password === user.password) {
-    req.session.loggedIn = true;
-    res.redirect('/dashboard');
-  } else res.send('Invalid credentials. <a href="/login">Try again</a>');
-});
+# Performance on a larger sparse random graph
+n = 500
+G = [[0]*n for _ in range(n)]
+for i in range(n):
+    for j in range(i+1, n):
+        if random.random() < 0.02:
+            G[i][j] = G[j][i] = random.randint(1, 20)
+GL = [[(j, G[i][j]) for j in range(n) if G[i][j]] for i in range(n)]
 
-app.get('/dashboard', (req, res) => {
-  if (!req.session.loggedIn) return res.redirect('/login');
-  res.send('Welcome to Dashboard! <a href="/logout">Logout</a>');
-});
-
-app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/login')));
-
-app.listen(3000, () => console.log('http://localhost:3000/login'));
+t = time.time(); dij_matrix(G, 0);  print(f"\nMatrix time: {time.time()-t:.5f}s")
+t = time.time(); dij_list(GL, 0);   print(f"List time  : {time.time()-t:.5f}s")
 ```
 
-## Run
-```bash
-node app.js
+**Output (sample; timings vary):**
 ```
+Matrix: [0, 2, 5, 6, 7]
+List  : [0, 2, 5, 6, 7]
 
-## Output
+Matrix time: 0.03000s
+List time  : 0.00200s
 ```
-Valid login (admin / 1234)  ->  Welcome to Dashboard! Logout
-Wrong password              ->  Invalid credentials. Try again
-/dashboard without login    ->  Redirects to /login
-```
-
-## Result
-Thus the ExpressJS program for user authentication using sessions was executed successfully.
+**Conclusion:** Both give the same distances, but the adjacency list with a heap is faster on sparse graphs.
 
 ---
 
-# Experiment 4a
+## 7. Job Sequencing with Deadlines
 
-## Aim
-To write a program to connect a MongoDB database using Mongoose and perform CRUD operations.
+**Aim:** To schedule jobs within their deadlines so that total profit is maximum, using the greedy method.
 
-## Description
-Mongoose is an ODM library for MongoDB and Node.js. A schema defines the structure of documents and a model is used to perform CRUD (Create, Read, Update, Delete) operations: `create()`, `find()`, `updateOne()`, `deleteOne()`.
+**Description:** Jobs are sorted by profit in decreasing order. Each job is placed in the latest free slot on or before its deadline. If no slot is free, the job is skipped.
 
-## Program (crud.js)
-```js
-const mongoose = require('mongoose');
+```python
+# Profit, Deadline, Job ID
 
-const Student = mongoose.model('Student', new mongoose.Schema({
-  name: String,
-  age: Number
-}));
+jobs = [(15, 7, 'A'), (20, 2, 'B'),
+        (30, 5, 'C'), (18, 3, 'D'),
+        (18, 4, 'E'), (10, 5, 'F'),
+        (23, 2, 'G'), (16, 7, 'H'),
+        (25, 3, 'I')]
 
-async function main() {
-  await mongoose.connect('mongodb://127.0.0.1:27017/labdb');
-  console.log('Connected to MongoDB');
+jobs.sort(reverse=True)
 
-  const s = await Student.create({ name: 'Ravi', age: 20 });          // CREATE
-  console.log('Created:', s);
+slots = [0] * 7
+profit = 0
 
-  console.log('All students:', await Student.find());                  // READ
+for p, d, j in jobs:
+    for i in range(d-1, -1, -1):
+        if slots[i] == 0:
+            slots[i] = j
+            profit += p
+            break
 
-  await Student.updateOne({ name: 'Ravi' }, { age: 21 });              // UPDATE
-  console.log('Updated:', await Student.findOne({ name: 'Ravi' }));
-
-  await Student.deleteOne({ name: 'Ravi' });                           // DELETE
-  console.log('Deleted. Remaining:', await Student.find());
-
-  await mongoose.disconnect();
-}
-main();
+print("Scheduled Jobs:", slots)
+print("Maximum Profit:", profit)
 ```
 
-## Run
-```bash
-node crud.js
+**Output:**
 ```
-
-## Output
+Scheduled Jobs: ['B', 'G', 'I', 'E', 'C', 'A', 'H']
+Maximum Profit: 147
 ```
-Connected to MongoDB
-Created: { _id: ..., name: 'Ravi', age: 20 }
-All students: [ { _id: ..., name: 'Ravi', age: 20 } ]
-Updated: { _id: ..., name: 'Ravi', age: 21 }
-Deleted. Remaining: []
-```
-
-## Result
-Thus the program to connect to MongoDB using Mongoose and perform CRUD operations was executed successfully.
 
 ---
 
-# Experiment 4b
+## 8. Fractional Knapsack (Greedy)
 
-## Aim
-To write a program to develop a single page application using RESTful APIs.
+**Aim:** To find the optimal solution of the Knapsack problem using the greedy strategy.
 
-## Description
-A REST API uses HTTP methods (GET, POST, DELETE) to work with data. The Express server provides the API and stores tasks in MongoDB. A single HTML page uses `fetch()` to call the API and updates the list without reloading the page.
+**Description:** Items are taken in decreasing order of profit/weight ratio. If an item doesn't fit completely, a fraction of it is taken to fill the knapsack. (The given items are already in decreasing ratio order: 6, 5, 4. For other data, sort by `p/w` first.)
 
-## Program
-**Structure:** `server.js` and `public/index.html`
+```python
+p = [60,100,120]
 
-**server.js**
-```js
-const express = require('express');
-const mongoose = require('mongoose');
-const app = express();
-app.use(express.json());
-app.use(express.static('public'));
+w = [10,20,30]
 
-mongoose.connect('mongodb://127.0.0.1:27017/spadb');
-const Task = mongoose.model('Task', new mongoose.Schema({ title: String }));
 
-app.get('/api/tasks', async (req, res) => res.json(await Task.find()));
-app.post('/api/tasks', async (req, res) => res.json(await Task.create(req.body)));
-app.delete('/api/tasks/:id', async (req, res) => {
-  await Task.findByIdAndDelete(req.params.id);
-  res.json({ message: 'Deleted' });
-});
+c = 50
+profit = 0
 
-app.listen(3000, () => console.log('http://localhost:3000'));
+for i in range(len(p)):
+  x = min(c,w[i])
+  profit += x * p[i]/w[i]
+  c -= x
+
+
+  if c == 0:
+    break;
+
+print(f"Total profit : {profit}")
 ```
 
-**public/index.html**
-```html
-<!DOCTYPE html>
-<html>
-<body>
-  <h2>Task Manager (SPA)</h2>
-  <input id="title" placeholder="New task">
-  <button onclick="addTask()">Add</button>
-  <ul id="list"></ul>
-
-  <script>
-    async function load() {
-      const tasks = await (await fetch('/api/tasks')).json();
-      document.getElementById('list').innerHTML = tasks.map(t =>
-        `<li>${t.title} <button onclick="del('${t._id}')">X</button></li>`).join('');
-    }
-    async function addTask() {
-      const title = document.getElementById('title').value;
-      await fetch('/api/tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title })
-      });
-      document.getElementById('title').value = '';
-      load();
-    }
-    async function del(id) {
-      await fetch('/api/tasks/' + id, { method: 'DELETE' });
-      load();
-    }
-    load();
-  </script>
-</body>
-</html>
+**Output:**
 ```
-
-## Run
-```bash
-node server.js
+Total profit : 240.0
 ```
-
-## Output
-```
-Task Manager (SPA)
-[ New task ] [Add]
- • Learn Express  [X]
- • Learn React    [X]
-(Tasks are added/deleted without page reload)
-```
-
-## Result
-Thus the single page application using RESTful APIs was developed and executed successfully.
 
 ---
 
-# React Experiments (5–9)
+## 9. 0/1 Knapsack (Dynamic Programming)
 
-**Run command for all React programs** (after replacing `src/App.jsx`):
-```bash
-npm run dev
+**Aim:** To solve the 0/1 Knapsack problem using dynamic programming.
+
+**Description:** `dp[j]` stores the maximum profit possible with capacity `j`. For each item, capacities are updated from high to low, so each item is used at most once: `dp[j] = max(dp[j], profit + dp[j - weight])`. Time complexity is O(n·W).
+
+```python
+p = [60, 100, 120]
+w = [10, 20, 30]
+W = 50
+
+dp = [0] * (W + 1)
+for i in range(len(p)):
+    for j in range(W, w[i] - 1, -1):
+        dp[j] = max(dp[j], p[i] + dp[j - w[i]])
+
+print("Max profit :", dp[W])
 ```
-Open `http://localhost:5173`
+
+**Output:**
+```
+Max profit : 220
+```
 
 ---
 
-# Experiment 5a
+## 10. N-Queens (Backtracking)
 
-## Aim
-To write a ReactJS program for writing markup with JSX.
+**Aim:** To place N queens on an N×N board so that no two queens attack each other.
 
-## Description
-JSX (JavaScript XML) lets us write HTML-like markup inside JavaScript. JavaScript expressions are written inside `{ }`. Attributes use camelCase and inline styles are given as objects.
+**Description:** Queens are placed row by row. For each row, try every column and check that no earlier queen shares the column or a diagonal. If a row has no safe column, backtrack and move the previous queen.
 
-## Program (src/App.jsx)
-```jsx
-function App() {
-  const name = 'Ravi';
-  const style = { color: 'blue', textAlign: 'center' };
+```python
+n = 4
+pos = [-1] * n            # pos[row] = column of the queen in that row
 
-  return (
-    <div>
-      <h1 style={style}>Hello, {name}!</h1>
-      <p>2 + 3 = {2 + 3}</p>
-      <img src="https://react.dev/images/logo.svg" width="80" alt="logo" />
-    </div>
-  );
-}
-export default App;
+def safe(r, c):
+    return all(pos[i] != c and abs(pos[i] - c) != r - i for i in range(r))
+
+def solve(r):
+    if r == n: return True
+    for c in range(n):
+        if safe(r, c):
+            pos[r] = c
+            if solve(r + 1): return True
+            pos[r] = -1    # backtrack
+    return False
+
+if solve(0):
+    for r in range(n):
+        print(" ".join('Q' if pos[r] == c else '.' for c in range(n)))
+else:
+    print("No solution")
 ```
 
-## Output
+**Output:**
 ```
-        Hello, Ravi!        (blue, centered)
-2 + 3 = 5
-[React logo image]
+. Q . .
+. . . Q
+Q . . .
+. . Q .
 ```
-
-## Result
-Thus the ReactJS program using JSX markup was executed successfully.
 
 ---
 
-# Experiment 5b
+## 11. 0/1 Knapsack (Backtracking)
 
-## Aim
-To write a ReactJS program for creating and nesting components (function and class).
+**Aim:** To solve the 0/1 Knapsack problem using the backtracking (recursive include/exclude) strategy.
 
-## Description
-Components are reusable UI pieces. A function component is a JavaScript function returning JSX. A class component extends `React.Component` and has a `render()` method. Components can be nested inside other components.
+**Description:** For each item there are two choices: include it (if it fits) or exclude it. All possibilities are explored recursively and the maximum profit is returned.
 
-## Program (src/App.jsx)
-```jsx
-import React from 'react';
+```python
+p = [60,100,120]
+w = [10,20,30]
 
-function Header() {
-  return <h2>Function Component: Header</h2>;
-}
+def knapsack(n,capacity):
 
-class Footer extends React.Component {
-  render() {
-    return <h2>Class Component: Footer</h2>;
-  }
-}
+  if n ==0 or capacity == 0:
+    return 0
 
-function App() {
-  return (
-    <div>
-      <Header />
-      <p>This is the main content.</p>
-      <Footer />
-    </div>
-  );
-}
-export default App;
+  if w[n-1] > capacity:
+    return knapsack(n-1,capacity)
+
+  include = p[n-1]+knapsack(n-1,capacity-w[n-1])
+  exclude = knapsack(n-1,capacity)
+
+  return max(include,exclude)
+
+print("Max profit : ",knapsack(len(p),50))
 ```
 
-## Output
+**Output:**
 ```
-Function Component: Header
-This is the main content.
-Class Component: Footer
+Max profit :  220
 ```
-
-## Result
-Thus the program for creating and nesting function and class components was executed successfully.
 
 ---
 
-# Experiment 6a
+## 12. Travelling Salesperson (Branch and Bound)
 
-## Aim
-To write a ReactJS program to work with props and states.
+**Aim:** To find the minimum-cost tour that visits every city exactly once and returns to the start, using Branch and Bound.
 
-## Description
-Props are read-only data passed from a parent to a child component. State is data managed inside a component using the `useState` hook; when state changes, the component re-renders.
+**Description:** The state-space tree is explored by DFS, building a path city by city (branching). The cost of the partial path is a lower bound on any tour that extends it. If that cost is already greater than or equal to the best complete tour found so far, the branch is pruned (bounding). This avoids exploring all permutations.
 
-## Program (src/App.jsx)
-```jsx
-import { useState } from 'react';
+```python
+import math
 
-function Greeting({ name }) {
-  return <h3>Hello, {name}!</h3>;
-}
+g = [[0, 10, 15, 20],
+     [10, 0, 35, 25],
+     [15, 35, 0, 30],
+     [20, 25, 30, 0]]
 
-function App() {
-  const [count, setCount] = useState(0);
+n = len(g)
+best = [math.inf, []]          # [min cost, best path]
 
-  return (
-    <div>
-      <Greeting name="Ravi" />
-      <p>Count: {count}</p>
-      <button onClick={() => setCount(count + 1)}>Increase</button>
-    </div>
-  );
-}
-export default App;
+def bb(path, cost):
+    if cost >= best[0]:        # bound: prune this branch
+        return
+    if len(path) == n:         # complete path: return to start
+        total = cost + g[path[-1]][0]
+        if total < best[0]:
+            best[:] = [total, path + [0]]
+        return
+    for v in range(n):         # branch
+        if v not in path:
+            bb(path + [v], cost + g[path[-1]][v])
+
+bb([0], 0)
+print("Minimum cost:", best[0])
+print("Path:", best[1])
 ```
 
-## Output
+**Output:**
 ```
-Hello, Ravi!
-Count: 0   [Increase]
-(Count becomes 1, 2, 3 ... on each click)
+Minimum cost: 80
+Path: [0, 1, 3, 2, 0]
 ```
-
-## Result
-Thus the program using props and states was executed successfully.
-
----
-
-# Experiment 6b
-
-## Aim
-To write a ReactJS program for responding to events.
-
-## Description
-React handles events using camelCase attributes such as `onClick`, `onChange` and `onMouseOver`. The event handler is a function; the event object `e` gives access to values like `e.target.value`.
-
-## Program (src/App.jsx)
-```jsx
-import { useState } from 'react';
-
-function App() {
-  const [text, setText] = useState('');
-  const [msg, setMsg] = useState('');
-
-  return (
-    <div>
-      <button onClick={() => setMsg('Button clicked!')}>Click Me</button>
-      <br /><br />
-      <input
-        placeholder="Type here"
-        onChange={(e) => setText(e.target.value)}
-        onMouseOver={() => setMsg('Mouse over input')}
-      />
-      <p>Typed: {text}</p>
-      <p>Event: {msg}</p>
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-[Click Me]
-[ Type here ]
-Typed: hello
-Event: Button clicked!
-```
-
-## Result
-Thus the program for responding to events in React was executed successfully.
-
----
-
-# Experiment 7a
-
-## Aim
-To write a ReactJS program for conditional rendering.
-
-## Description
-Conditional rendering displays different UI based on a condition. The ternary operator `condition ? A : B` or `&&` is used inside JSX.
-
-## Program (src/App.jsx)
-```jsx
-import { useState } from 'react';
-
-function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  return (
-    <div>
-      {loggedIn ? <h2>Welcome back, User!</h2> : <h2>Please log in.</h2>}
-      <button onClick={() => setLoggedIn(!loggedIn)}>
-        {loggedIn ? 'Logout' : 'Login'}
-      </button>
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-Initially:     Please log in.         [Login]
-After click:   Welcome back, User!    [Logout]
-```
-
-## Result
-Thus the program for conditional rendering was executed successfully.
-
----
-
-# Experiment 7b
-
-## Aim
-To write a ReactJS program for rendering lists.
-
-## Description
-Lists are rendered using the JavaScript `map()` method, which converts an array into JSX elements. Each item needs a unique `key` prop.
-
-## Program (src/App.jsx)
-```jsx
-function App() {
-  const fruits = ['Apple', 'Banana', 'Mango', 'Orange'];
-
-  return (
-    <div>
-      <h2>Fruit List</h2>
-      <ul>
-        {fruits.map((fruit, index) => (
-          <li key={index}>{fruit}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-Fruit List
- • Apple
- • Banana
- • Mango
- • Orange
-```
-
-## Result
-Thus the program for rendering lists was executed successfully.
-
----
-
-# Experiment 8a
-
-## Aim
-To write a ReactJS program for routing to different pages using React Router.
-
-## Description
-React Router enables navigation between pages in a single page application without reloading. `BrowserRouter` wraps the app, `Routes` and `Route` map paths to components, and `Link` creates navigation links.
-
-## Program
-Install: `npm install react-router-dom`
-
-**src/main.jsx**
-```jsx
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import App from './App.jsx';
-
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
-);
-```
-
-**src/App.jsx**
-```jsx
-import { Routes, Route, Link } from 'react-router-dom';
-
-const Home = () => <h2>Home Page</h2>;
-const About = () => <h2>About Page</h2>;
-const Contact = () => <h2>Contact Page</h2>;
-
-function App() {
-  return (
-    <div>
-      <nav>
-        <Link to="/">Home</Link> | <Link to="/about">About</Link> | <Link to="/contact">Contact</Link>
-      </nav>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-      </Routes>
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-Home | About | Contact
-Click "About"   ->  URL: /about    ->  About Page
-Click "Contact" ->  URL: /contact  ->  Contact Page
-```
-
-## Result
-Thus the program for routing between pages using React Router was executed successfully.
-
----
-
-# Experiment 8b
-
-## Aim
-To write a ReactJS program for updating the screen.
-
-## Description
-React updates the screen automatically whenever state changes. Calling the state setter function re-renders the component and only the changed parts of the DOM are updated.
-
-## Program (src/App.jsx)
-```jsx
-import { useState } from 'react';
-
-function App() {
-  const [name, setName] = useState('');
-  const [time, setTime] = useState(new Date().toLocaleTimeString());
-
-  return (
-    <div>
-      <input placeholder="Enter name" onChange={(e) => setName(e.target.value)} />
-      <h3>Hello, {name}</h3>
-
-      <p>Time: {time}</p>
-      <button onClick={() => setTime(new Date().toLocaleTimeString())}>Update Time</button>
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-[ Enter name ]   (typing "Ravi" updates the heading instantly)
-Hello, Ravi
-Time: 10:30:15 AM   [Update Time]   (click -> shows the new time)
-```
-
-## Result
-Thus the program for updating the screen using state was executed successfully.
-
----
-
-# Experiment 9a
-
-## Aim
-To write a ReactJS program to understand the importance of using hooks.
-
-## Description
-Hooks are special functions that let function components use state and lifecycle features. `useState` stores data and `useEffect` runs side effects (like updating the document title) when a value changes. Hooks avoid the need for class components.
-
-## Program (src/App.jsx)
-```jsx
-import { useState, useEffect } from 'react';
-
-function App() {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    document.title = `Count: ${count}`;
-  }, [count]);
-
-  return (
-    <div>
-      <p>You clicked {count} times</p>
-      <button onClick={() => setCount(count + 1)}>Click</button>
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-You clicked 0 times   [Click]
-After 3 clicks:  "You clicked 3 times"  and browser tab title = "Count: 3"
-```
-
-## Result
-Thus the program demonstrating the importance of hooks (useState and useEffect) was executed successfully.
-
----
-
-# Experiment 9b
-
-## Aim
-To write a ReactJS program for sharing data between components.
-
-## Description
-Sibling components share data by "lifting state up": the state is kept in the common parent. The parent passes a setter function to one child (to send data) and the value to another child (to display it) using props.
-
-## Program (src/App.jsx)
-```jsx
-import { useState } from 'react';
-
-function Input({ onChange }) {
-  return <input placeholder="Type name" onChange={(e) => onChange(e.target.value)} />;
-}
-
-function Display({ name }) {
-  return <h3>Hello, {name}</h3>;
-}
-
-function App() {
-  const [name, setName] = useState('');
-
-  return (
-    <div>
-      <Input onChange={setName} />
-      <Display name={name} />
-    </div>
-  );
-}
-export default App;
-```
-
-## Output
-```
-[ Type name ]    (typing "Ravi" in the Input component)
-Hello, Ravi      (shown by the Display component)
-```
-
-## Result
-Thus the program for sharing data between components using props and lifted state was executed successfully.
-
----
-
-# Experiment 10a
-
-## Aim
-To write MongoDB queries to create and drop databases and collections.
-
-## Description
-MongoDB is a NoSQL database that stores data as documents in collections. `use` switches to (or creates) a database, `createCollection()` creates a collection, `drop()` deletes a collection and `dropDatabase()` deletes the current database.
-
-## Queries
-```js
-use college
-db.createCollection("students")
-db.students.insertOne({ name: "Ravi", age: 20 })
-show dbs
-show collections
-db.students.drop()
-db.dropDatabase()
-```
-
-## Run
-```bash
-mongosh
-```
-
-## Output
-```
-> use college
-switched to db college
-> db.createCollection("students")
-{ ok: 1 }
-> show collections
-students
-> db.students.drop()
-true
-> db.dropDatabase()
-{ ok: 1, dropped: 'college' }
-```
-
-## Result
-Thus the MongoDB queries to create and drop databases and collections were executed successfully.
-
----
-
-# Experiment 10b
-
-## Aim
-To write MongoDB queries to work with records using find(), limit(), sort(), createIndex() and aggregate().
-
-## Description
-`find()` retrieves documents, `limit()` restricts the number of results, `sort()` orders results (1 = ascending, -1 = descending), `createIndex()` creates an index for faster searching, and `aggregate()` processes data in stages (`$match`, `$group`) to compute results like count and average.
-
-## Queries
-```js
-use college
-
-db.students.insertMany([
-  { name: "Ravi",  age: 20, dept: "CSE" },
-  { name: "Anil",  age: 22, dept: "ECE" },
-  { name: "Sita",  age: 21, dept: "CSE" },
-  { name: "Kiran", age: 23, dept: "IT"  }
-])
-
-db.students.find()
-db.students.find({ dept: "CSE" })
-db.students.find().limit(2)
-db.students.find().sort({ age: -1 })
-db.students.createIndex({ name: 1 })
-db.students.aggregate([
-  { $group: { _id: "$dept", total: { $sum: 1 } } }
-])
-db.students.aggregate([
-  { $match: { dept: "CSE" } },
-  { $group: { _id: "$dept", avgAge: { $avg: "$age" } } }
-])
-```
-
-## Run
-```bash
-mongosh
-```
-
-## Output
-```
-find({ dept: "CSE" })  ->  Ravi (20), Sita (21)
-limit(2)               ->  Ravi, Anil
-sort({ age: -1 })      ->  Kiran (23), Anil (22), Sita (21), Ravi (20)
-createIndex            ->  name_1
-aggregate (group)      ->  { _id: 'CSE', total: 2 }, { _id: 'ECE', total: 1 }, { _id: 'IT', total: 1 }
-aggregate (avg)        ->  { _id: 'CSE', avgAge: 20.5 }
-```
-
-## Result
-Thus the MongoDB queries using find(), limit(), sort(), createIndex() and aggregate() were executed successfully.
